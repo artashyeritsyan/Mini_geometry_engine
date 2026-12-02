@@ -5,19 +5,22 @@
 
 class Circle {
 public: 
-    Circle (double pos_x = 0, double pos_y = 0, double circle_diameter = 1) : center(pos_x, pos_y), diameter(circle_diameter) {
-        CheckCircleValidity();
+    Circle (double circle_diameter = 1, double pos_x = 0, double pos_y = 0, double pos_z = 0) : diameter(circle_diameter), center(pos_x, pos_y, pos_z) {
+        CheckDiameterValidity(diameter);
     }
-    Circle (Point position, double circle_diameter = 1) : center(position), diameter(circle_diameter) {
-        CheckCircleValidity();
+    Circle (double circle_diameter = 1, Point position) : center(position), diameter(circle_diameter) {
+        CheckDiameterValidity(diameter);
     }
+    
+    double GetDiameter();
+    void SetDiameter(const double& diameter);
+    
+    const Point& GetPosition();
+    void SetPosition(const Point& position);
+    void SetPosition(const double& pos_x, const double& pos_y, const double& pos_z);
 
 private:
-    void CheckCircleValidity() {
-        if (diameter  <= 0) {
-            // throw an exception
-        }
-    }
+    bool CheckDiameterValidity(const double& diameter);
 
 private:
     double diameter;

@@ -10,11 +10,11 @@ Vector3D Vector3D::Normalize() {
     return Vector3D(x/len, y/len, z/len);
 }
 
-Vector3D Vector3D::operator+(const Vector3D& other) {
+Vector3D Vector3D::operator+(const Vector3D& other) const {
     return Vector3D(x + other.x, y + other.y, z + other.z);
 }
 
-Vector3D Vector3D::operator-(const Vector3D& other) {
+Vector3D Vector3D::operator-(const Vector3D& other) const {
     return Vector3D(x - other.x, y - other.y, z - other.z);
 }
 

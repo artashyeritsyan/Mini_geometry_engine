@@ -9,6 +9,7 @@ public:
     Line(Point startPoint, Point endPoint) : start(startPoint), end(endPoint) {}
     
     double Length();
+    Vector3D Direction();
 
 private:
     Point start;
