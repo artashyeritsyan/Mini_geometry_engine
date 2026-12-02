@@ -1,8 +1,10 @@
+#ifndef VECTOR_HPP
+#define VECTOR_HPP
+
 #include <iostream>
 #include <math.h>
 
-#ifndef VECTOR_HPP
-#define VECTOR_HPP
+constexpr double EPSILON = 1e-9;
 
 class Vector3D {
 

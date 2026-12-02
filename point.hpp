@@ -15,7 +15,7 @@ public:
     double DistanceTo(Point target);
 
     const Vector3D& GetPosition() const;
-    void SetPosition(Vector3D& pos);
+    void SetPosition(const Vector3D& pos);
 
     // TODO: add exception that at least one coordinate needs to be 0.
     void ValidatePoint() {

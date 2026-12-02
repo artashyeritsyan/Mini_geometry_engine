@@ -1,5 +1,7 @@
 #include "vector.hpp"
 
+
+
 double Vector3D::Length() {
     return sqrt(x*x + y*y + z*z);
 }

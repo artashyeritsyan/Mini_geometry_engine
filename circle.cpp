@@ -19,12 +19,12 @@ void Circle::SetDiameter(const double& new_diameter) {
     }
 }
 
-const Point& Circle::GetPosition() {
-    return center;
+const Vector3D& Circle::GetPosition() {
+    return center.GetPosition();
 }
 
-void Circle::SetPosition(const Point& position) {
-    center = position;
+void Circle::SetPosition(const Vector3D& position) {
+    center.SetPosition(position);
 }
 
 void Circle::SetPosition(const double& pos_x, const double& pos_y, const double& pos_z) {

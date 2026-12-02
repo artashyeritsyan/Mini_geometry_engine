@@ -12,11 +12,11 @@ public:
         CheckDiameterValidity(diameter);
     }
     
-    double GetDiameter();
+    double GetDiameter();  
     void SetDiameter(const double& diameter);
     
-    const Point& GetPosition();
-    void SetPosition(const Point& position);
+    const Vector3D& GetPosition();
+    void SetPosition(const Vector3D& position);
     void SetPosition(const double& pos_x, const double& pos_y, const double& pos_z);
 
 private:

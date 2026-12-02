@@ -8,7 +8,7 @@ const Vector3D& Point::GetPosition() const {
     return position;
 }
 
-void Point::SetPosition(Vector3D& pos) {
-    position = pos; // Handle this part
+void Point::SetPosition(const Vector3D& pos) {
     ValidatePoint();
+    position = pos; // Handle this part
 }
