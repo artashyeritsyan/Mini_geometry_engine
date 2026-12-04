@@ -7,8 +7,9 @@ double Vector3D::Length() {
 Vector3D Vector3D::Normalize() {
     double len = Length();
 
+    // It means that the vector is (0, 0, 0);
     if (std::abs(len) < EPSILON) {
-        throw MyException
+        return Vector3D(0, 0, 0);
     }
 
     return Vector3D(x/len, y/len, z/len);

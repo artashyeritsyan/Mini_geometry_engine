@@ -7,7 +7,7 @@
 class Line : public Shape { 
 
 public:
-    Line(Point startPoint, Point endPoint) : Shape(ShapeType::Line_e), start(startPoint), end(endPoint)  {}
+    Line(Point startPoint, Point endPoint);
     
     double Length();
     Vector3D Direction();

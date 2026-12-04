@@ -1,5 +1,8 @@
 #include "shape.hpp"
 
+
+Shape::Shape (ShapeType tp) : type(tp) {}
+
 const ShapeType& Shape::GetType() {
     return type;
 } 

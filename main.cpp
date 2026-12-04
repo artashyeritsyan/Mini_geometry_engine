@@ -4,7 +4,7 @@ int main() {
     try {
         Point(1,2, 0);
     }
-    catch (const MyException& e) {
+    catch (const EngineException& e) {
         std::cout << e.what();
     }
 

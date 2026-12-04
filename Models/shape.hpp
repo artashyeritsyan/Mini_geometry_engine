@@ -9,7 +9,7 @@
 
 class Shape {
 public:
-    Shape (ShapeType tp) : type(tp) {}
+    Shape (ShapeType tp);
 
     const ShapeType& GetType();
     void SetType(const ShapeType& tp);

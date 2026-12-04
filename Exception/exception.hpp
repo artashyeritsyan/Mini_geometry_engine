@@ -1,8 +1,11 @@
+#ifndef EXCEPTION_HPP
+#define EXCEPTION_HPP
+
 #include <iostream>
 
-class MyException : public std::exception {
+class EngineException : public std::exception {
 public:
-    MyException(const char* msg) : message(msg) {}
+    EngineException(const char* msg) : message(msg) {}
 
     const char* what() const noexcept {
         return message.c_str();
@@ -11,3 +14,5 @@ public:
 private:
     std::string message;
 };
+
+#endif // EXCEPTION_HPP

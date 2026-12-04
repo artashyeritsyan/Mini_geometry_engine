@@ -1,0 +1,10 @@
+# Object and dependency files
+*.o
+*.d
+
+# Build folders
+build/
+
+# Executables
+/main
+a.out
