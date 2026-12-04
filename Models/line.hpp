@@ -1,12 +1,13 @@
 #ifndef LINE_HPP
 #define LINE_HPP
 
+#include "shape.hpp"
 #include "point.hpp"
 
-class Line { 
+class Line : public Shape { 
 
 public:
-    Line(Point startPoint, Point endPoint) : start(startPoint), end(endPoint) {}
+    Line(Point startPoint, Point endPoint) : Shape(ShapeType::Line_e), start(startPoint), end(endPoint)  {}
     
     double Length();
     Vector3D Direction();

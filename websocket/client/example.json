@@ -1,0 +1,5 @@
+{
+  "type": "example",
+  "text": "Hello from example.json",
+  "numbers": [1, 2, 3]
+}

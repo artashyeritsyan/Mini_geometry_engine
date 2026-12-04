@@ -2,7 +2,7 @@
 
 int main() {
     try {
-        Point(1,2, 4);
+        Point(1,2, 0);
     }
     catch (const MyException& e) {
         std::cout << e.what();
