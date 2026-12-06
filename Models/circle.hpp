@@ -4,20 +4,20 @@
 #include "point.hpp"
 #include "shape.hpp"
 
-class Circle : Shape {
+class Circle : public Shape { 
 public: 
-    Circle (double circle_diameter, double pos_x, double pos_y, double pos_z);
+    explicit Circle (double circle_diameter = 1, double pos_x = 0, double pos_y = 0, double pos_z = 0);
     Circle (double circle_diameter, Point position);
     
     double GetDiameter();  
-    void SetDiameter(const double& diameter);
+    void SetDiameter(double diameter);
     
     const Vector3D& GetPosition();
     void SetPosition(const Vector3D& position);
-    void SetPosition(const double& pos_x, const double& pos_y, const double& pos_z);
+    void SetPosition(double pos_x, double pos_y, double pos_z);
 
 private:
-    bool CheckDiameterValidity(const double& diameter);
+    bool CheckDiameterValidity(double diameter);
 
 private:
     double diameter;

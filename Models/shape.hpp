@@ -1,8 +1,7 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
-#include <iostream>
-#include "Enums/shapeType.hpp"
+#include "../Enums/shapeType.hpp"
 // #include "vector.hpp"
 
 // SHAPE or GEOMETRY
@@ -13,6 +12,8 @@ public:
 
     const ShapeType& GetType();
     void SetType(const ShapeType& tp);
+
+    virtual ~Shape() = 0;
 
 private:
     // static std::size_t id; // Think about removing it

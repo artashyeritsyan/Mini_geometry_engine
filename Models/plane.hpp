@@ -1,6 +1,7 @@
 #ifndef PLANE_HPP
 #define PLANE_HPP
 
+#include <memory>
 #include <vector>
 
 #include "circle.hpp"
@@ -9,9 +10,12 @@
 
 class Plane {
     // Plane (Vector)
+    
+    Plane(const Point& position, const Vector3D& direction, double size)
+        : position(position), direction(direction), size(size) {}
 
-    void AddShape(Shape shape) {
-        shapes.push_back(shape);
+    void AddShape(std::unique_ptr<Shape> shape) {
+        shapes.push_back(std::move(shape));
     }
 
 private:
@@ -22,7 +26,7 @@ private:
     double size;
 
     // think about making it map.
-    std::vector<Shape> shapes;
+    std::vector<std::unique_ptr<Shape>> shapes;
 
     std::vector<Vector3D> planeDirections; // Not finished yet
 };

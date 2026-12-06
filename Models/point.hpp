@@ -2,12 +2,12 @@
 #define POINT_HPP
 
 #include "vector.hpp"
-#include "exception.hpp"
+#include "../Exception/exception.hpp"
 #include "shape.hpp"
 
-class Point : Shape {
+class Point : public Shape {
 public:
-    Point (double a_x, double a_y, double a_z);
+    explicit Point (double a_x = 0, double a_y = 0, double a_z = 0);
     Point (const Vector3D& a_position);
 
     double DistanceTo(Point target);
@@ -15,7 +15,8 @@ public:
     const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& pos);
 
-    void ValidatePoint();
+private:
+    void ValidatePoint(const Vector3D& pos);
 
 private:
     Vector3D position;

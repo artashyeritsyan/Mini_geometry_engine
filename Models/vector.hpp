@@ -4,7 +4,7 @@
 #include <iostream>
 #include <math.h>
 
-#include "../Exception/exception.hpp"
+// #include "../Exception/exception.hpp"
 
 constexpr double EPSILON = 1e-9;
 

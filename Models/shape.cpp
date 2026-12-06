@@ -3,6 +3,8 @@
 
 Shape::Shape (ShapeType tp) : type(tp) {}
 
+Shape::~Shape() = default;
+
 const ShapeType& Shape::GetType() {
     return type;
 } 
