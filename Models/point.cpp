@@ -1,5 +1,8 @@
 #include "point.hpp"
 
+#include <cmath>
+#include <iostream>
+
 namespace {
 
 bool ValidatePoint(const Vector3D& pos) {
@@ -24,7 +27,7 @@ Point::Point (const Vector3D& a_position) : Shape(ShapeType::Point_e) {
     position = a_position;
 }
 
-double Point::DistanceTo(Point target) {        
+double Point::DistanceTo(const Point& target) {        
     return (target.position - position).Length();
 }
 

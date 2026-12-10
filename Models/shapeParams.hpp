@@ -29,5 +29,4 @@ struct ActionArgs {
 };
 
 
-
 #endif // SHAPE_PARAMS_HPP

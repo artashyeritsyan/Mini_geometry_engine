@@ -7,7 +7,7 @@
 #include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
 
-namespace json = boost::json;
+using json = nlohmann::ordered_json;
 
 Controller::Controller(unsigned short port) : port(port), server(port)
 {
@@ -20,7 +20,7 @@ Controller::Controller(unsigned short port) : port(port), server(port)
         std::cout << "Client " << client << " disconnected" << std::endl;
     });
 
-    server.onMessage([this](ClientId client, const json::value& message) {
+    server.onMessage([this](ClientId client, const json& message) {
         HandleMessage(client, message);
     });
 }
@@ -50,30 +50,30 @@ void Controller::RunProgram()
 //   [ {...}, {...} ]                several commands, e.g. a whole .json file
 //   {"type": "text", "text": "hi"}  a free text message, echoed back
 //   {"type": "ping"}                answered with {"type": "pong"}
-void Controller::HandleMessage(ClientId client, const json::value& message)
+void Controller::HandleMessage(ClientId client, const json& message)
 {
     std::cout << "Client " << client << ": " << message << std::endl;
 
-    if (const json::array* commands = message.if_array()) {
-        for (const json::value& command : *commands) {
+    if (message.is_array()) {
+        for (const json& command : message) {
             HandleCommand(client, command);
         }
         return;
     }
 
-    const json::object* object = message.if_object();
-    if (object && object->contains("action")) {
+    // contains() is false for anything that isn't an object
+    if (message.contains("action")) {
         HandleCommand(client, message);
         return;
     }
 
-    const json::value* type = object ? object->if_contains("type") : nullptr;
-    if (type && *type == "ping") {
+    const json type = message.contains("type") ? message["type"] : json();
+    if (type == "ping") {
         server.send(client, {{"type", "pong"}});
     }
-    else if (type && *type == "text") {
-        const json::value* text = object->if_contains("text");
-        server.send(client, {{"type", "echo"}, {"text", text ? *text : ""}});
+    else if (type == "text") {
+        const json text = message.contains("text") ? message["text"] : json("");
+        server.send(client, {{"type", "echo"}, {"text", text}});
     }
     else {
         server.send(client, {{"type", "error"},
@@ -81,14 +81,14 @@ void Controller::HandleMessage(ClientId client, const json::value& message)
     }
 }
 
-void Controller::HandleCommand(ClientId client, const json::value& json)
+void Controller::HandleCommand(ClientId client, const json& message)
 {
     try {
-        const Command command = ParseCommand(json);
+        const Command command = ParseCommand(message);
         const std::string description = DescribeCommand(command);
         std::cout << "Client " << client << " command: " << description << std::endl;
 
-        json::object reply = CommandToJson(command);
+        json reply = CommandToJson(command);
         reply["type"] = "parsed";
         reply["description"] = description;
         server.send(client, reply);
@@ -98,6 +98,6 @@ void Controller::HandleCommand(ClientId client, const json::value& json)
     }
     catch (const EngineException& e) {
         std::cout << "Client " << client << " invalid command: " << e.what() << std::endl;
-        server.send(client, {{"type", "error"}, {"reason", e.what()}, {"command", json}});
+        server.send(client, {{"type", "error"}, {"reason", e.what()}, {"command", message}});
     }
 }

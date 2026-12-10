@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <iostream>
+
 #include "../Models/vector.hpp"
 
 void ExpectVectorNear(const Vector3D& actual, const Vector3D& expected) {

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs Boost.Beast and Boost.JSON into third_party/boost (run once).
-# Ubuntu's apt Boost is too old for Boost.JSON, so this builds it from the release.
+# Installs Boost.Beast into third_party/boost (run once). JSON comes from nlohmann-json3-dev.
+# Builds Boost from the release, so the version does not depend on the system.
 set -euo pipefail
 
 VERSION=1.87.0
@@ -19,7 +19,7 @@ echo "$SHA256  $ARCHIVE" | sha256sum -c -
 
 tar -xf "$ARCHIVE" -C "$WORK"
 cmake -S "$WORK/boost-$VERSION" -B "$WORK/build" \
-    -DBOOST_INCLUDE_LIBRARIES="beast;json" \
+    -DBOOST_INCLUDE_LIBRARIES="beast" \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$PREFIX"
 cmake --build "$WORK/build" -j"$(nproc)"

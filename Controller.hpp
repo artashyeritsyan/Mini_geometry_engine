@@ -1,6 +1,8 @@
 #ifndef CONTROLLER_HPP
 #define CONTROLLER_HPP
 
+#include <nlohmann/json.hpp>
+
 #include "Network/WebSocketServer.hpp"
 
 class Controller {
@@ -12,8 +14,8 @@ public:
     void RunProgram();
 
 private:
-    void HandleMessage(ClientId client, const boost::json::value& message);
-    void HandleCommand(ClientId client, const boost::json::value& json);
+    void HandleMessage(ClientId client, const nlohmann::ordered_json& message);
+    void HandleCommand(ClientId client, const nlohmann::ordered_json& command);
 
     unsigned short port;
     WebSocketServer server;

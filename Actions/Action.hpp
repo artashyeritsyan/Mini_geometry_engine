@@ -1,12 +1,6 @@
 #ifndef ACTION_HPP
 #define ACTION_HPP
 
-#include <array>
-
-#include <functional>
-#include <memory>
-
-
 #include "../Sketch.hpp"
 
 

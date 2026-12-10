@@ -1,5 +1,6 @@
 #include "WebSocketServer.hpp"
 
+#include "JsonText.hpp"
 #include "Session.hpp"
 
 #include <boost/asio/post.hpp>
@@ -7,7 +8,7 @@
 #include <iostream>
 
 namespace asio = boost::asio;
-namespace json = boost::json;
+using json = nlohmann::ordered_json;
 using asio::ip::tcp;
 
 // Only the thread in run() touches sessions_, so no mutex or strand is needed.
@@ -33,20 +34,20 @@ void WebSocketServer::onDisconnect(std::function<void(ClientId)> handler) {
     onDisconnect_ = std::move(handler);
 }
 
-void WebSocketServer::onMessage(std::function<void(ClientId, const json::value&)> handler) {
+void WebSocketServer::onMessage(std::function<void(ClientId, const json&)> handler) {
     onMessage_ = std::move(handler);
 }
 
-void WebSocketServer::send(ClientId id, const json::value& message) {
-    auto text = std::make_shared<const std::string>(json::serialize(message));
+void WebSocketServer::send(ClientId id, const json& message) {
+    auto text = std::make_shared<const std::string>(ToJsonText(message));
     asio::post(ioc_, [this, id, text] {
         auto it = sessions_.find(id);
         if (it != sessions_.end()) it->second->send(text);
     });
 }
 
-void WebSocketServer::broadcast(const json::value& message) {
-    auto text = std::make_shared<const std::string>(json::serialize(message));
+void WebSocketServer::broadcast(const json& message) {
+    auto text = std::make_shared<const std::string>(ToJsonText(message));
     asio::post(ioc_, [this, text] {
         for (auto& entry : sessions_) entry.second->send(text);
     });
@@ -63,7 +64,7 @@ void WebSocketServer::accept() {
                 sessions_[id] = std::move(session);
                 onConnect_(id);
             };
-            callbacks.onMessage = [this, id](const json::value& message) {
+            callbacks.onMessage = [this, id](const json& message) {
                 onMessage_(id, message);
             };
             callbacks.onClose = [this, id] {

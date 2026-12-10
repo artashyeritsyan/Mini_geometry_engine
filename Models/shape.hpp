@@ -2,7 +2,6 @@
 #define SHAPE_HPP
 
 #include "../Enums/shapeType.hpp"
-// #include "vector.hpp"
 
 // SHAPE or GEOMETRY
 

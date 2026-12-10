@@ -3,7 +3,7 @@
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
-#include <boost/json.hpp>
+#include <nlohmann/json.hpp>
 
 #include <deque>
 #include <functional>
@@ -15,7 +15,7 @@ class Session : public std::enable_shared_from_this<Session> {
 public:
     struct Callbacks {
         std::function<void(std::shared_ptr<Session>)> onOpen;
-        std::function<void(const boost::json::value&)> onMessage;
+        std::function<void(const nlohmann::ordered_json&)> onMessage;
         std::function<void()> onClose;  // only called if onOpen was called
     };
 

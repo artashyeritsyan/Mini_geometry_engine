@@ -1,9 +1,11 @@
 #include "AddActions.hpp"
 
-#include "../Enums/actionType.hpp"
+#include <array>
+#include <functional>
+#include <memory>
+
 #include "../Models/shape.hpp"
 
-#include "../Models/vector.hpp"
 // using argumentType = ActionArgs;
 
 using actionCreator = std::function<std::unique_ptr<Action>(Sketch&, const ActionArgs&)>;

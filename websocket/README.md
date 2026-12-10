@@ -1,12 +1,12 @@
 # WebSocket server and client
 
-The main C++ program (`make` in the project root) is a WebSocket server. This
+The main C++ program (built with CMake in the project root) is a WebSocket server. This
 folder holds the Node.js client that connects to it. They exchange JSON messages,
 and either side can send at any time.
 
 ## Server
 
-Run once, to install Boost.Beast and Boost.JSON into `third_party/boost`
+Install nlohmann/json (`sudo apt install nlohmann-json3-dev`), then run once, to install Boost.Beast into `third_party/boost`
 (Ubuntu's packaged Boost is too old):
 
 ```sh
@@ -16,7 +16,8 @@ Run once, to install Boost.Beast and Boost.JSON into `third_party/boost`
 Then, from the project root:
 
 ```sh
-make
+cmake -B build
+cmake --build build -j8
 ./main
 ```
 

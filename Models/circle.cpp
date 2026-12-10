@@ -1,5 +1,7 @@
 #include "circle.hpp"
 
+#include "../Exception/exception.hpp"
+
 Circle::Circle (double circle_diameter, double pos_x, double pos_y, double pos_z) : Shape(ShapeType::Circle_e), diameter(circle_diameter), center(pos_x, pos_y, pos_z) 
 {
     CheckDiameterValidity(diameter);

@@ -1,10 +1,21 @@
 #include "Session.hpp"
 
+#include "JsonText.hpp"
+
 #include <iostream>
+#include <stdexcept>
 
 namespace beast = boost::beast;
-namespace json = boost::json;
 namespace websocket = beast::websocket;
+using json = nlohmann::ordered_json;
+
+namespace {
+
+// Like Boost.JSON's default. Without a limit, a message such as [[[[...]]]] nested
+// millions of levels deep would overflow the stack when it is printed or sent back.
+constexpr int MAX_DEPTH = 32;
+
+} // namespace
 
 Session::Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks)
     : ws_(std::move(socket)), callbacks_(std::move(callbacks)) {}
@@ -44,11 +55,15 @@ void Session::read() {
 }
 
 void Session::handleMessage(const std::string& text) {
-    beast::error_code ec;
-    const json::value message = json::parse(text, ec);
-    if (ec) {
-        std::cerr << "Invalid JSON from client: " << ec.message() << std::endl;
-        sendError("invalid JSON: " + ec.message());
+    json message;
+    try {
+        message = json::parse(text, [](int depth, json::parse_event_t, json&) {
+            if (depth > MAX_DEPTH) throw std::runtime_error("too deeply nested");
+            return true;
+        });
+    } catch (const std::exception& e) {  // json::exception, or the depth error above
+        std::cerr << "Invalid JSON from client: " << e.what() << std::endl;
+        sendError(std::string("invalid JSON: ") + e.what());
         return;
     }
 
@@ -63,8 +78,8 @@ void Session::handleMessage(const std::string& text) {
 }
 
 void Session::sendError(const std::string& reason) {
-    const json::value error = {{"type", "error"}, {"reason", reason}};
-    send(std::make_shared<const std::string>(json::serialize(error)));
+    const json error = {{"type", "error"}, {"reason", reason}};
+    send(std::make_shared<const std::string>(ToJsonText(error)));
 }
 
 void Session::send(std::shared_ptr<const std::string> text) {

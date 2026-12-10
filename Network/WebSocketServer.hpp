@@ -2,7 +2,7 @@
 
 #include <boost/asio/io_context.hpp>
 #include <boost/asio/ip/tcp.hpp>
-#include <boost/json.hpp>
+#include <nlohmann/json.hpp>
 
 #include <cstdint>
 #include <functional>
@@ -25,11 +25,11 @@ public:
     // Set these before run(). They are called on the thread that runs run().
     void onConnect(std::function<void(ClientId)> handler);
     void onDisconnect(std::function<void(ClientId)> handler);
-    void onMessage(std::function<void(ClientId, const boost::json::value&)> handler);
+    void onMessage(std::function<void(ClientId, const nlohmann::ordered_json&)> handler);
 
     // Safe to call from any thread. Sending to a client that has left does nothing.
-    void send(ClientId id, const boost::json::value& message);
-    void broadcast(const boost::json::value& message);
+    void send(ClientId id, const nlohmann::ordered_json& message);
+    void broadcast(const nlohmann::ordered_json& message);
 
 private:
     void accept();
@@ -41,6 +41,6 @@ private:
 
     std::function<void(ClientId)> onConnect_ = [](ClientId) {};
     std::function<void(ClientId)> onDisconnect_ = [](ClientId) {};
-    std::function<void(ClientId, const boost::json::value&)> onMessage_ =
-        [](ClientId, const boost::json::value&) {};
+    std::function<void(ClientId, const nlohmann::ordered_json&)> onMessage_ =
+        [](ClientId, const nlohmann::ordered_json&) {};
 };

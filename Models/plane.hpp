@@ -4,8 +4,7 @@
 #include <memory>
 #include <vector>
 
-#include "circle.hpp"
-#include "line.hpp"
+#include "point.hpp"
 #include "shape.hpp"
 
 #include "../Enums/directions.hpp"

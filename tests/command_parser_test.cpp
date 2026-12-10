@@ -3,7 +3,7 @@
 #include "../Exception/exception.hpp"
 #include "../Parser/CommandParser.hpp"
 
-namespace json = boost::json;
+using json = nlohmann::ordered_json;
 
 TEST(CommandParserTest, ParsesAddCircle) {
     const Command command = ParseCommand(json::parse(

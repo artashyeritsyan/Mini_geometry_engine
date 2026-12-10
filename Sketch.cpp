@@ -1,5 +1,12 @@
 #include "Sketch.hpp"
 
+#include <memory>
+
+#include "Exception/exception.hpp"
+#include "Models/circle.hpp"
+#include "Models/line.hpp"
+#include "Models/point.hpp"
+
 
 void Sketch::CreatePlane(Vector3D position, Direction direction, double size)
 {
