@@ -6,6 +6,15 @@
 
 // SHAPE or GEOMETRY
 
+enum class ObjectType {
+    Plane,
+    Point,
+    Line,
+    Circle,
+
+    Count
+};
+
 class Shape {
 public:
     Shape (ShapeType tp);
@@ -16,7 +25,6 @@ public:
     virtual ~Shape() = 0;
 
 private:
-    // static std::size_t id; // Think about removing it
     ShapeType type;
 };
 

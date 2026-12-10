@@ -2,17 +2,40 @@ import { createInterface } from 'node:readline';
 import { WsClient } from './wsClient.js';
 
 const client = new WsClient();
-client.on('*', (message) => console.log('Received:', JSON.stringify(message)));
+client.on('*', (message) => {
+  if (message?.type === 'parsed') {
+    console.log('Server parsed:', message.description);
+  } else if (message?.type === 'error' && message.command !== undefined) {
+    console.log('Server rejected:', message.reason, '\n  in', JSON.stringify(message.command));
+  } else {
+    console.log('Received:', JSON.stringify(message));
+  }
+});
 
-await client.connect('ws://127.0.0.1:8080');
+await client.connect(process.env.WS_URL ?? 'ws://127.0.0.1:8080');
 client.send({ type: 'ping' });
-await client.sendFile(new URL('example.json', import.meta.url));
 
-console.log('Type a JSON message and press Enter to send it. Ctrl+D quits.');
+// Files given on the command line are sent right away: node client.js example.json
+for (const path of process.argv.slice(2)) {
+  await client.sendFile(path);
+}
+
+console.log(`Type a line and press Enter to send it. Ctrl+D quits.
+  {"action":0,"type":1,"position":[1,2,0]}   sends JSON (a command)
+  file example.json                          sends a .json file
+  anything else                              sends a text message`);
+
 for await (const line of createInterface({ input: process.stdin })) {
-  if (!line.trim()) continue;
+  const text = line.trim();
+  if (!text) continue;
   try {
-    client.send(JSON.parse(line));
+    if (text.startsWith('file ')) {
+      await client.sendFile(text.slice('file '.length).trim());
+    } else if (text.startsWith('{') || text.startsWith('[')) {
+      client.send(JSON.parse(text));
+    } else {
+      client.send({ type: 'text', text });
+    }
   } catch (error) {
     console.error('Not sent:', error.message);
   }

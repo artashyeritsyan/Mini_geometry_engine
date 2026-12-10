@@ -1,11 +1,15 @@
-#include "point.hpp"
+#include <iostream>
+
+#include "Controller.hpp"
 
 int main() {
     try {
-        Point(1,2, 0);
+        Controller controller;
+        controller.RunProgram();
     }
-    catch (const EngineException& e) {
-        std::cout << e.what();
+    catch (const std::exception& e) {
+        std::cerr << "Error: " << e.what() << std::endl;
+        return 1;
     }
 
     return 0;

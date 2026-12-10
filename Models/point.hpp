@@ -16,12 +16,8 @@ public:
     void SetPosition(const Vector3D& pos);
 
 private:
-    void ValidatePoint(const Vector3D& pos);
-
-private:
     Vector3D position;
 };
-
 
 
 #endif // POINT_HPP

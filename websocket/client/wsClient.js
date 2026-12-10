@@ -21,7 +21,14 @@ export class WsClient {
   }
 
   async sendFile(path) {
-    this.send(JSON.parse(await readFile(path, 'utf8')));
+    const text = await readFile(path, 'utf8');
+    let message;
+    try {
+      message = JSON.parse(text);
+    } catch (error) {
+      throw new Error(`${path} is not valid JSON: ${error.message}`);
+    }
+    this.send(message);
   }
 
   // Use the type '*' to receive every message.

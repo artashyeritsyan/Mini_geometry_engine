@@ -8,3 +8,6 @@ build/
 # Executables
 /main
 a.out
+
+# Boost, installed by scripts/install_boost.sh
+third_party/
