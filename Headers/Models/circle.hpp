@@ -1,12 +1,12 @@
 #ifndef CIRCLE_HPP
 #define CIRCLE_HPP
 
-#include "shape.hpp"
-#include "vector.hpp"
+#include "Models/shape.hpp"
+#include "Models/vector.hpp"
 
 class Circle : public Shape {
 public:
-    Circle(ObjectId id, const Vector3D& center, double diameter);
+    Circle(unsigned int id, const Vector3D& center, double diameter);
 
     double GetDiameter() const;
     void SetDiameter(double diameter);

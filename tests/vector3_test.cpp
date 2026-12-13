@@ -2,7 +2,8 @@
 
 #include <iostream>
 
-#include "../Models/vector.hpp"
+#include "Exception/exception.hpp"
+#include "Models/vector.hpp"
 
 void ExpectVectorNear(const Vector3D& actual, const Vector3D& expected) {
     EXPECT_NEAR(actual.x, expected.x, EPSILON);
@@ -31,7 +32,7 @@ TEST(Vector3DTest, LenghtZeroCheck) {
 
 
 TEST(Vector3DTest, NormalizeZero) {
-    ExpectVectorNear(Vector3D(0, 0, 0).Normalized(), Vector3D(0, 0, 0));
+    EXPECT_THROW(Vector3D(0, 0, 0).Normalized(), EngineException);
 }
 
 TEST(Vector3DTest, NormalizeCorrectness) {

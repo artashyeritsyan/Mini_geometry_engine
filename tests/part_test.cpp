@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 
-#include "../Exception/exception.hpp"
-#include "../Models/circle.hpp"
-#include "../Part.hpp"
+#include "Exception/exception.hpp"
+#include "Models/circle.hpp"
+#include "Part.hpp"
 
 TEST(PartTest, ShapesNeedAPlane) {
     Part part;
@@ -11,10 +11,10 @@ TEST(PartTest, ShapesNeedAPlane) {
 
 TEST(PartTest, PlanesAndShapesShareOneIdCounter) {
     Part part;
-    const ObjectId plane  = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
-    const ObjectId point  = part.CreatePoint({1, 1, 0});
-    const ObjectId plane2 = part.CreatePlane({0, 0, 5}, Direction::Front, 10);
-    const ObjectId circle = part.CreateCircle({0, 0, 0}, 4);
+    const unsigned int plane  = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
+    const unsigned int point  = part.CreatePoint({1, 1, 0});
+    const unsigned int plane2 = part.CreatePlane({0, 0, 5}, Direction::Front, 10);
+    const unsigned int circle = part.CreateCircle({0, 0, 0}, 4);
 
     EXPECT_EQ(plane, 1u);
     EXPECT_EQ(point, 2u);
@@ -28,8 +28,8 @@ TEST(PartTest, PlanesAndShapesShareOneIdCounter) {
 
 TEST(PartTest, ShapesGoToTheCurrentPlane) {
     Part part;
-    const ObjectId a = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
-    const ObjectId b = part.CreatePlane({0, 0, 0}, Direction::Top, 10);
+    const unsigned int a = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
+    const unsigned int b = part.CreatePlane({0, 0, 0}, Direction::Top, 10);
     part.CreateLine({0, 0, 0}, {3, 4, 0});
     part.SelectPlane(a);
     part.CreatePoint({1, 0, 0});
@@ -47,8 +47,8 @@ TEST(PartTest, FailedCreateUsesNoId) {
 
 TEST(PartTest, RemoveShape) {
     Part part;
-    const ObjectId plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
-    const ObjectId point = part.CreatePoint({0, 0, 0});
+    const unsigned int plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
+    const unsigned int point = part.CreatePoint({0, 0, 0});
 
     part.Remove(point);
     EXPECT_THROW(part.GetType(point), EngineException);
@@ -58,20 +58,20 @@ TEST(PartTest, RemoveShape) {
 
 TEST(PartTest, RemovePlaneRemovesItsShapes) {
     Part part;
-    const ObjectId plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
-    const ObjectId point = part.CreatePoint({0, 0, 0});
+    const unsigned int plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
+    const unsigned int point = part.CreatePoint({0, 0, 0});
 
     part.Remove(plane);
     EXPECT_THROW(part.GetType(plane), EngineException);
     EXPECT_THROW(part.GetType(point), EngineException);
-    EXPECT_THROW(part.GetCurrentPlane(), EngineException);
+    EXPECT_THROW(part.GetActivePlane(), EngineException);
     EXPECT_EQ(part.CreatePlane({0, 0, 0}, Direction::Front, 10), 3u);
 }
 
 TEST(PartTest, WrongTypeLookupsThrow) {
     Part part;
-    const ObjectId plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
-    const ObjectId point = part.CreatePoint({0, 0, 0});
+    const unsigned int plane = part.CreatePlane({0, 0, 0}, Direction::Front, 10);
+    const unsigned int point = part.CreatePoint({0, 0, 0});
 
     EXPECT_THROW(part.GetShape(plane), EngineException);
     EXPECT_THROW(part.GetPlane(point), EngineException);

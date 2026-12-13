@@ -1,6 +1,6 @@
-#include "Session.hpp"
+#include "Network/Session.hpp"
 
-#include "JsonText.hpp"
+#include "Network/JsonText.hpp"
 
 #include <iostream>
 #include <stdexcept>

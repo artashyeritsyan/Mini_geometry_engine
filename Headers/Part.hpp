@@ -1,0 +1,35 @@
+#ifndef PART_HPP
+#define PART_HPP
+
+#include "Models/object.hpp"
+#include "Models/plane.hpp"
+#include "Models/shape.hpp"
+
+#include <map>
+#include <memory>
+
+class Part {
+public:
+    unsigned int CreatePlane(const Vector3D& position, Direction direction, double size);
+    void SelectPlane(unsigned int id);
+
+    unsigned int CreatePoint(const Vector3D& position);
+    unsigned int CreateLine(const Vector3D& start, const Vector3D& end);
+    unsigned int CreateCircle(const Vector3D& position, double diameter);
+
+    void Remove(unsigned int id);
+
+    Object& GetObject(unsigned int id);
+    ObjectType GetType(unsigned int id);
+    Plane& GetPlane(unsigned int id);
+    Shape& GetShape(unsigned int id);
+    Plane& GetActivePlane();
+
+private:
+    std::map<unsigned int, std::unique_ptr<Object>> objects;
+
+    unsigned int nextId = 1;
+    unsigned int activePlaneId = 0;
+};
+
+#endif // PART_HPP

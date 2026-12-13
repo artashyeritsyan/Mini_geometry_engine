@@ -24,25 +24,14 @@ find_package(Threads REQUIRED)
 # ---- nlohmann/json (apt install nlohmann-json3-dev) ----
 find_package(nlohmann_json 3.9 REQUIRED)
 
-# ---- Sources: every .cpp except websocket/, third_party/, tests/ and build dirs ----
-file(GLOB_RECURSE ALL_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/*.cpp)
-list(FILTER ALL_SRCS EXCLUDE REGEX "^${CMAKE_SOURCE_DIR}/(websocket|third_party|tests|build[^/]*)/")
-set(MAIN_SRC ${CMAKE_SOURCE_DIR}/main.cpp)
+# ---- Sources in Source/, headers in Headers/ ----
+file(GLOB_RECURSE ALL_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/Source/*.cpp)
+set(MAIN_SRC ${CMAKE_SOURCE_DIR}/Source/main.cpp)
 list(REMOVE_ITEM ALL_SRCS ${MAIN_SRC})
-
-# Include dirs: the root plus every folder that holds a .hpp
-file(GLOB_RECURSE ALL_HDRS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/*.hpp)
-list(FILTER ALL_HDRS EXCLUDE REGEX "^${CMAKE_SOURCE_DIR}/(websocket|third_party|build[^/]*)/")
-set(INC_DIRS ${CMAKE_SOURCE_DIR})
-foreach(hdr ${ALL_HDRS})
-    get_filename_component(dir ${hdr} DIRECTORY)
-    list(APPEND INC_DIRS ${dir})
-endforeach()
-list(REMOVE_DUPLICATES INC_DIRS)
 
 # ---- Project code shared by the app and the tests (everything but main.cpp) ----
 add_library(hvh_core STATIC ${ALL_SRCS})
-target_include_directories(hvh_core PUBLIC ${INC_DIRS})
+target_include_directories(hvh_core PUBLIC ${CMAKE_SOURCE_DIR}/Headers)
 target_include_directories(hvh_core SYSTEM PUBLIC ${BOOST_DIR}/include)
 target_compile_options(hvh_core PUBLIC -Wall -Wextra
     $<$<CONFIG:Release>:-ffunction-sections -fdata-sections>)

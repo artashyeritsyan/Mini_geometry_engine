@@ -1,10 +1,10 @@
-#include "CommandParser.hpp"
+#include "Parser/CommandParser.hpp"
 
 #include <cmath>
 #include <cstdlib>
 #include <sstream>
 
-#include "../Exception/exception.hpp"
+#include "Exception/exception.hpp"
 
 using json = nlohmann::ordered_json;
 
@@ -18,8 +18,19 @@ const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove"};
 const char* const OBJECT_NAMES[]    = {"Plane", "Point", "Line", "Circle"};
 const char* const DIRECTION_NAMES[] = {"Front", "Back", "Right", "Left", "Top", "Bottom"};
 
+const std::size_t MAX_FIELDS[]      = {5, 3, 4, 4};
+const std::size_t MAX_REMOVE_FIELDS = 2;
+
 [[noreturn]] void Fail(const std::string& reason) {
     throw EngineException(reason.c_str());
+}
+
+void CheckLength(const json& object, const Command& command, std::size_t maxFields) {
+    if (object.size() > maxFields) {
+        Fail(std::string("too many fields for ") + ACTION_NAMES[static_cast<int>(command.action)] + " "
+             + OBJECT_NAMES[static_cast<int>(command.object)] + ": expected at most "
+             + std::to_string(maxFields) + ", got " + std::to_string(object.size()));
+    }
 }
 
 const json& Require(const json& object, const std::string& key) {
@@ -95,6 +106,7 @@ Command ParseCommand(const json& object)
 
     // TODO: decide what Remove needs (an id?). For now it only needs "action" and "type".
     if (command.action == ActionType::Remove) {
+        CheckLength(object, command, MAX_REMOVE_FIELDS);
         return command;
     }
 
@@ -118,6 +130,8 @@ Command ParseCommand(const json& object)
     case ObjectType::Count:
         break; // ReadIndex already rejected it
     }
+
+    CheckLength(object, command, MAX_FIELDS[static_cast<int>(command.object)]);
 
     return command;
 }

@@ -1,12 +1,12 @@
 #ifndef POINT_HPP
 #define POINT_HPP
 
-#include "vector.hpp"
-#include "shape.hpp"
+#include "Models/vector.hpp"
+#include "Models/shape.hpp"
 
 class Point : public Shape {
 public:
-    Point(ObjectId id, const Vector3D& position);
+    Point(unsigned int id, const Vector3D& position);
 
     double DistanceTo(const Point& target) const;
 

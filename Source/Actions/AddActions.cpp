@@ -1,11 +1,11 @@
-#include "AddActions.hpp"
+#include "Actions/AddActions.hpp"
 
-// #include "../Enums/actionType.hpp"
-#include "../Models/shape.hpp"
+// #include "Enums/actionType.hpp"
+#include "Models/shape.hpp"
 
 #include <functional>
 
-// #include "../Models/vector.hpp"
+// #include "Models/vector.hpp"
 // using argumentType = ActionArgs;
 
 using actionCreator = std::function<std::unique_ptr<Action>(Part&, const ActionArgs&)>;

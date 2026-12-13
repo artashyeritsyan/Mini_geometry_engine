@@ -7,56 +7,56 @@
 #include "Models/line.hpp"
 #include "Models/point.hpp"
 
-ObjectId Part::CreatePlane(const Vector3D& position, Direction direction, double size)
+unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, double size)
 {
     objects[nextId] = std::make_unique<Plane>(nextId, position, direction, size);
-    currentPlaneId = nextId;
+    activePlaneId = nextId;
 
     return nextId++;
 }
 
-void Part::SelectPlane(ObjectId id)
+void Part::SelectPlane(unsigned int id)
 {
     GetPlane(id);
-    currentPlaneId = id;
+    activePlaneId = id;
 }
 
-ObjectId Part::CreatePoint(const Vector3D& position)
+unsigned int Part::CreatePoint(const Vector3D& position)
 {
-    Plane& plane = GetCurrentPlane();
+    Plane& plane = GetActivePlane();
     objects[nextId] = std::make_unique<Point>(nextId, position);
     plane.AddShape(nextId);
 
     return nextId++;
 }
 
-ObjectId Part::CreateLine(const Vector3D& start, const Vector3D& end)
+unsigned int Part::CreateLine(const Vector3D& start, const Vector3D& end)
 {
-    Plane& plane = GetCurrentPlane();
+    Plane& plane = GetActivePlane();
     objects[nextId] = std::make_unique<Line>(nextId, start, end);
     plane.AddShape(nextId);
 
     return nextId++;
 }
 
-ObjectId Part::CreateCircle(const Vector3D& position, double diameter)
+unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 {
-    Plane& plane = GetCurrentPlane();
+    Plane& plane = GetActivePlane();
     objects[nextId] = std::make_unique<Circle>(nextId, position, diameter);
     plane.AddShape(nextId);
 
     return nextId++;
 }
 
-void Part::Remove(ObjectId id)
+void Part::Remove(unsigned int id)
 {
     if (GetType(id) == ObjectType::Plane) {
-        for (ObjectId shapeId : GetPlane(id).GetShapeIds()) {
+        for (unsigned int shapeId : GetPlane(id).GetShapeIds()) {
             objects.erase(shapeId);
         }
 
-        if (currentPlaneId == id) {
-            currentPlaneId = 0;
+        if (activePlaneId == id) {
+            activePlaneId = 0;
         }
     }
     else {
@@ -70,7 +70,7 @@ void Part::Remove(ObjectId id)
     objects.erase(id);
 }
 
-Object& Part::GetObject(ObjectId id)
+Object& Part::GetObject(unsigned int id)
 {
     if (objects.find(id) == objects.end()) {
         throw EngineException("Object " + std::to_string(id) + " does not exist");
@@ -79,12 +79,12 @@ Object& Part::GetObject(ObjectId id)
     return *objects[id];
 }
 
-ObjectType Part::GetType(ObjectId id)
+ObjectType Part::GetType(unsigned int id)
 {
     return GetObject(id).GetType();
 }
 
-Plane& Part::GetPlane(ObjectId id)
+Plane& Part::GetPlane(unsigned int id)
 {
     if (GetType(id) != ObjectType::Plane) {
         throw EngineException("Object " + std::to_string(id) + " is not a plane");
@@ -93,7 +93,7 @@ Plane& Part::GetPlane(ObjectId id)
     return static_cast<Plane&>(GetObject(id));
 }
 
-Shape& Part::GetShape(ObjectId id)
+Shape& Part::GetShape(unsigned int id)
 {
     if (GetType(id) == ObjectType::Plane) {
         throw EngineException("Object " + std::to_string(id) + " is not a shape");
@@ -102,11 +102,11 @@ Shape& Part::GetShape(ObjectId id)
     return static_cast<Shape&>(GetObject(id));
 }
 
-Plane& Part::GetCurrentPlane()
+Plane& Part::GetActivePlane()
 {
-    if (currentPlaneId == 0) {
-        throw EngineException("No plane is selected");
+    if (activePlaneId == 0) {
+        throw EngineException("No active plane");
     }
 
-    return GetPlane(currentPlaneId);
+    return GetPlane(activePlaneId);
 }

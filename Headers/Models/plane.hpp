@@ -3,10 +3,10 @@
 
 #include <set>
 
-#include "object.hpp"
-#include "vector.hpp"
+#include "Models/object.hpp"
+#include "Models/vector.hpp"
 
-#include "../Enums/directions.hpp"
+#include "Enums/directions.hpp"
 
 struct PlaneAxes {
     Vector3D right;
@@ -25,18 +25,18 @@ const PlaneAxes STANDARD_PLANES[6] = {
 
 class Plane : public Object {
 public:
-    Plane(ObjectId id, const Vector3D& position, Direction direction, double size);
+    Plane(unsigned int id, const Vector3D& position, Direction direction, double size);
 
-    void AddShape(ObjectId shapeId);
-    void RemoveShape(ObjectId shapeId);
-    const std::set<ObjectId>& GetShapeIds() const;
+    void AddShape(unsigned int shapeId);
+    void RemoveShape(unsigned int shapeId);
+    const std::set<unsigned int>& GetShapeIds() const;
 
 private:
     Vector3D position;
     Direction direction;
     double size = 100;
 
-    std::set<ObjectId> shapeIds;
+    std::set<unsigned int> shapeIds;
 };
 
 #endif // PLANE_HPP

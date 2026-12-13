@@ -1,9 +1,9 @@
 #ifndef ADD_ACTION_HPP
 #define ADD_ACTION_HPP
 
-#include "Action.hpp"
+#include "Actions/Action.hpp"
 
-#include "../Models/shapeParams.hpp"
+#include "Models/shapeParams.hpp"
 
 
 class AddPlane : public Action {

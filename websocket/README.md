@@ -23,7 +23,7 @@ cmake --build build -j8
 
 It listens on `ws://127.0.0.1:8080`, and Ctrl+C stops it. Only programs on the same
 machine can connect, because there is no authentication. The networking code is
-in `Network/`, and `Controller.cpp` decides how to answer each message.
+in `Source/Network/`, and `Source/Controller.cpp` decides how to answer each message.
 
 ## Client
 
@@ -51,7 +51,7 @@ address, set `WS_URL`, e.g. `WS_URL=ws://127.0.0.1:9000 node client.js`.
 ## Commands
 
 A command is a JSON object. A file can hold one command, or a list `[ ... ]` of
-commands that are handled in order. The parser is in `Parser/CommandParser.cpp`.
+commands that are handled in order. The parser is in `Source/Parser/CommandParser.cpp`.
 
 | Field | Value |
 | --- | --- |

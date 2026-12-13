@@ -1,4 +1,4 @@
-#include "point.hpp"
+#include "Models/point.hpp"
 
 #include <cmath>
 
@@ -13,7 +13,7 @@ bool ValidatePoint(const Vector3D& pos) {
 
 } // unnamed namespace
 
-Point::Point(ObjectId id, const Vector3D& position) : Shape(id, ObjectType::Point), position(position) {}
+Point::Point(unsigned int id, const Vector3D& position) : Shape(id, ObjectType::Point), position(position) {}
 
 double Point::DistanceTo(const Point& target) const {
     return (target.position - position).Length();

@@ -1,8 +1,8 @@
-#include "circle.hpp"
+#include "Models/circle.hpp"
 
-#include "../Exception/exception.hpp"
+#include "Exception/exception.hpp"
 
-Circle::Circle(ObjectId id, const Vector3D& center, double diameter) : Shape(id, ObjectType::Circle), center(center), diameter(diameter)
+Circle::Circle(unsigned int id, const Vector3D& center, double diameter) : Shape(id, ObjectType::Circle), center(center), diameter(diameter)
 {
     CheckDiameterValidity(diameter);
 }

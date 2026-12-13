@@ -1,7 +1,7 @@
-#include "WebSocketServer.hpp"
+#include "Network/WebSocketServer.hpp"
 
-#include "JsonText.hpp"
-#include "Session.hpp"
+#include "Network/JsonText.hpp"
+#include "Network/Session.hpp"
 
 #include <boost/asio/post.hpp>
 

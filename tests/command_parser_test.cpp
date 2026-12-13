@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include "../Exception/exception.hpp"
-#include "../Parser/CommandParser.hpp"
+#include "Exception/exception.hpp"
+#include "Parser/CommandParser.hpp"
 
 using json = nlohmann::ordered_json;
 
@@ -67,6 +67,10 @@ TEST(CommandParserTest, RejectsInvalidCommands) {
         R"({"action": 0, "type": 2, "position": [0, 0, 0]})",            // line without end
         R"({"action": 0, "type": 3, "position": [0, 0, 0], "diameter": 0})",
         R"({"action": 0, "type": 0, "position": [0, 0, 0], "size": 1, "direction": 6})",
+        R"({"action": 0, "type": 1, "position": [0, 0, 0], "diameter": 4})",  // point with extra field
+        R"({"action": 0, "type": 3, "position": [0, 0, 0], "diameter": 4, "end": [1, 1, 0]})",
+        R"({"action": 0, "type": 0, "position": [0, 0, 0], "size": 1, "direction": 0, "x": 1})",
+        R"({"action": 2, "type": 1, "position": [0, 0, 0]})",                // remove with extra field
     };
     for (const char* text : invalid) {
         EXPECT_THROW(ParseCommand(json::parse(text)), EngineException) << text;

@@ -3,8 +3,8 @@
 
 #include <variant>
 
-#include "../Enums/directions.hpp"
-#include "vector.hpp"
+#include "Enums/directions.hpp"
+#include "Models/vector.hpp"
 
 struct PlaneParams  { 
     double size;

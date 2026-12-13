@@ -1,7 +1,7 @@
 #ifndef REMOVE_ACTION_HPP
 #define REMOVE_ACTION_HPP
 
-#include "Action.hpp"
+#include "Actions/Action.hpp"
 #include <cstddef>
 
 class RemoveAction : public Action {

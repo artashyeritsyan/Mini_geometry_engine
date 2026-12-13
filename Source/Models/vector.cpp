@@ -1,6 +1,8 @@
-#include "vector.hpp"
+#include "Models/vector.hpp"
 
 #include <cmath>
+
+#include "Exception/exception.hpp"
 
 double Vector3D::Length() const {
     return std::sqrt(x*x + y*y + z*z);
@@ -9,8 +11,8 @@ double Vector3D::Length() const {
 Vector3D Vector3D::Normalized() const {
     double len = Length();
 
-    if (std::abs(len) < EPSILON) {
-        return Vector3D(0, 0, 0);
+    if (len < EPSILON) {
+        throw EngineException("Cannot normalize a zero vector");
     }
 
     return Vector3D(x/len, y/len, z/len);
