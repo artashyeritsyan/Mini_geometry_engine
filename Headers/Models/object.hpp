@@ -6,8 +6,6 @@ enum class ObjectType {
     Point,
     Line,
     Circle,
-
-    Count
 };
 
 class Object {

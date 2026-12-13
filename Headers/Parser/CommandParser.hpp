@@ -13,12 +13,11 @@
 struct Command {
     ActionType action;
     ObjectType object;
+    unsigned int id = 0;
     ActionArgs args;
 };
 
 Command ParseCommand(const nlohmann::ordered_json& json);
-
-nlohmann::ordered_json CommandToJson(const Command& command);
 
 std::string DescribeCommand(const Command& command);
 

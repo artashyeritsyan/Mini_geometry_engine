@@ -1,15 +1,19 @@
-#ifndef ADD_ACTION_HPP
-#define ADD_ACTION_HPP
+#ifndef ALL_ACTIONS_HPP
+#define ALL_ACTIONS_HPP
 
 #include "Actions/Action.hpp"
 
 #include "Models/shapeParams.hpp"
 
+#include <memory>
+
+struct Command;
+
 
 class AddPlane : public Action {
 public:
     AddPlane(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
-    void Execute();
+    unsigned int Execute() override;
 
 private:
     Vector3D position;
@@ -19,7 +23,7 @@ private:
 class AddPoint : public Action {
 public:
     AddPoint(Part& part, const ActionArgs& args) : Action(part), position(args.position) {}
-    void Execute();
+    unsigned int Execute() override;
 
 private:
     Vector3D position;
@@ -28,7 +32,7 @@ private:
 class AddLine : public Action {
 public:
     AddLine(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
-    void Execute();
+    unsigned int Execute() override;
 private:
     Vector3D position;
     LineParams parameters;  
@@ -37,7 +41,7 @@ private:
 class AddCircle : public Action {
 public:
     AddCircle(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
-    void Execute();
+    unsigned int Execute() override;
 private:
     Vector3D position;
     CircleParams parameters;
@@ -50,7 +54,7 @@ private:
 class UpdatePlane : public Action {
 public:
     UpdatePlane(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
-    void Execute();
+    unsigned int Execute() override;
 
 private:
     Vector3D position;
@@ -60,7 +64,7 @@ private:
 class UpdatePoint : public Action {
 public:
     UpdatePoint(const ActionArgs& args) : Action(part), position(args.position) {}
-    void Execute();
+    unsigned int Execute() override;
 
 private:
     Vector3D position;
@@ -69,7 +73,7 @@ private:
 class UpdateLine : public Action {
 public:
     UpdateLine(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
-    void Execute();
+    unsigned int Execute() override;
 private:
     Vector3D position;
     LineParams parameters;  
@@ -78,10 +82,23 @@ private:
 class UpdateCircle : public Action {
 public:
     UpdateCircle(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
-    void Execute();
+    unsigned int Execute() override;
 private:
     Vector3D position;
     CircleParams parameters;
 };
 
-#endif // ADD_ACTION_HPP
+// -------------------- Remove Actions -------------------- //
+
+class RemoveAction : public Action {
+public:
+    RemoveAction(Part& part, unsigned int id) : Action(part), id(id) {}
+    unsigned int Execute() override;
+
+private:
+    unsigned int id;
+};
+
+std::unique_ptr<Action> CreateAction(Part& part, const Command& command);
+
+#endif // ALL_ACTIONS_HPP

@@ -7,7 +7,7 @@
 class Action {
 public:
     explicit Action(Part& part) : part(part) {}
-    virtual void Execute() = 0;
+    virtual unsigned int Execute() = 0;
     virtual ~Action() = default;
 
 protected:

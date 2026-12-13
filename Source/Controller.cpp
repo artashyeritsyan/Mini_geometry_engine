@@ -4,6 +4,7 @@
 #include <iostream>
 #include <thread>
 
+#include "Actions/AllActions.hpp"
 #include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
 
@@ -27,14 +28,12 @@ Controller::Controller(unsigned short port) : port(port), server(port)
 
 void Controller::RunProgram()
 {
-    // Block Ctrl+C in every thread, so this thread can wait for it with sigwait().
     sigset_t signals;
     sigemptyset(&signals);
     sigaddset(&signals, SIGINT);
     sigaddset(&signals, SIGTERM);
     pthread_sigmask(SIG_BLOCK, &signals, nullptr);
 
-    // The server runs in its own thread, and calls the handlers above from it.
     std::thread network([this] { server.run(); });
     std::cout << "Listening on ws://127.0.0.1:" << port << " (Ctrl+C to stop)" << std::endl;
 
@@ -45,11 +44,6 @@ void Controller::RunProgram()
     network.join();
 }
 
-// Called for every valid JSON message from a client. The message can be:
-//   {"action": 0, "type": 1, ...}   a command (see Parser/CommandParser.hpp)
-//   [ {...}, {...} ]                several commands, e.g. a whole .json file
-//   {"type": "text", "text": "hi"}  a free text message, echoed back
-//   {"type": "ping"}                answered with {"type": "pong"}
 void Controller::HandleMessage(ClientId client, const json& message)
 {
     std::cout << "Client " << client << ": " << message << std::endl;
@@ -61,7 +55,6 @@ void Controller::HandleMessage(ClientId client, const json& message)
         return;
     }
 
-    // contains() is false for anything that isn't an object
     if (message.contains("action")) {
         HandleCommand(client, message);
         return;
@@ -84,20 +77,18 @@ void Controller::HandleMessage(ClientId client, const json& message)
 void Controller::HandleCommand(ClientId client, const json& message)
 {
     try {
-        const Command command = ParseCommand(message);
-        const std::string description = DescribeCommand(command);
-        std::cout << "Client " << client << " command: " << description << std::endl;
+        Command command = ParseCommand(message);
+        std::string description = DescribeCommand(command);
 
-        json reply = CommandToJson(command);
-        reply["type"] = "parsed";
-        reply["description"] = description;
-        server.send(client, reply);
+        unsigned int id = CreateAction(part, command)->Execute();
 
-        // TODO: run the command on the Part, e.g. through the actions in Actions/,
-        // and send the result back with server.send(client, ...).
+        std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
+        server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
     }
     catch (const EngineException& e) {
-        std::cout << "Client " << client << " invalid command: " << e.what() << std::endl;
-        server.send(client, {{"type", "error"}, {"reason", e.what()}, {"command", message}});
+        std::cerr << "Client " << client << " error: " << e.what() << std::endl;
+    }
+    catch (const std::exception& e) {
+        std::cerr << "Client " << client << " internal error: " << e.what() << std::endl;
     }
 }

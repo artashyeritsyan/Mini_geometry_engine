@@ -4,23 +4,23 @@
 #include <nlohmann/json.hpp>
 
 #include "Network/WebSocketServer.hpp"
+#include "Part.hpp"
 
 class Controller {
 public:
-    // Throws if the port is already in use.
     explicit Controller(unsigned short port = 8080);
 
-    // Runs the WebSocket server until Ctrl+C.
     void RunProgram();
 
 private:
     void HandleMessage(ClientId client, const nlohmann::ordered_json& message);
     void HandleCommand(ClientId client, const nlohmann::ordered_json& command);
 
+private:
+    Part part;
+
     unsigned short port;
     WebSocketServer server;
-
-    // Part part;
 };
 
 #endif // CONTROLLER_HPP

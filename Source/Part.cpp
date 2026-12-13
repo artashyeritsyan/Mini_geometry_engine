@@ -51,7 +51,7 @@ unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 void Part::Remove(unsigned int id)
 {
     if (GetType(id) == ObjectType::Plane) {
-        for (unsigned int shapeId : GetPlane(id).GetShapeIds()) {
+        for (auto& shapeId : GetPlane(id).GetShapeIds()) {
             objects.erase(shapeId);
         }
 
