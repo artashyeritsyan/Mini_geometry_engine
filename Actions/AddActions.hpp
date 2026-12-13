@@ -8,7 +8,7 @@
 
 class AddPlane : public Action {
 public:
-    AddPlane(Sketch& sketch, const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
+    AddPlane(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
     void Execute();
 
 private:
@@ -18,7 +18,7 @@ private:
 
 class AddPoint : public Action {
 public:
-    AddPoint(Sketch& sketch, const ActionArgs& args) : Action(sketch), position(args.position) {}
+    AddPoint(Part& part, const ActionArgs& args) : Action(part), position(args.position) {}
     void Execute();
 
 private:
@@ -27,7 +27,7 @@ private:
 
 class AddLine : public Action {
 public:
-    AddLine(Sketch& sketch, const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<LineParams>(args.params)) {}
+    AddLine(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
     void Execute();
 private:
     Vector3D position;
@@ -36,7 +36,7 @@ private:
 
 class AddCircle : public Action {
 public:
-    AddCircle(Sketch& sketch, const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
+    AddCircle(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
     void Execute();
 private:
     Vector3D position;
@@ -49,7 +49,7 @@ private:
 
 class UpdatePlane : public Action {
 public:
-    UpdatePlane(const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
+    UpdatePlane(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
     void Execute();
 
 private:
@@ -59,7 +59,7 @@ private:
 
 class UpdatePoint : public Action {
 public:
-    UpdatePoint(const ActionArgs& args) : Action(sketch), position(args.position) {}
+    UpdatePoint(const ActionArgs& args) : Action(part), position(args.position) {}
     void Execute();
 
 private:
@@ -68,7 +68,7 @@ private:
 
 class UpdateLine : public Action {
 public:
-    UpdateLine(const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<LineParams>(args.params)) {}
+    UpdateLine(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
     void Execute();
 private:
     Vector3D position;
@@ -77,7 +77,7 @@ private:
 
 class UpdateCircle : public Action {
 public:
-    UpdateCircle(const ActionArgs& args) : Action(sketch), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
+    UpdateCircle(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
     void Execute();
 private:
     Vector3D position;

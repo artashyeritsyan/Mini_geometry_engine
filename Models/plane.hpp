@@ -1,11 +1,10 @@
 #ifndef PLANE_HPP
 #define PLANE_HPP
 
-#include <memory>
-#include <vector>
+#include <set>
 
-#include "point.hpp"
-#include "shape.hpp"
+#include "object.hpp"
+#include "vector.hpp"
 
 #include "../Enums/directions.hpp"
 
@@ -15,35 +14,29 @@ struct PlaneAxes {
     Vector3D normal;
 };
 
-// This version or make it map
 const PlaneAxes STANDARD_PLANES[6] = {
-    { { 1, 0, 0 }, { 0, 1, 0 }, {  0, 0,  1 } }, // Front
-    { {-1, 0, 0 }, { 0, 1, 0 }, {  0, 0, -1 } }, // Back
-    { { 0, 0,-1 }, { 0, 1, 0 }, {  1, 0,  0 } }, // Right
-    { { 0, 0, 1 }, { 0, 1, 0 }, { -1, 0,  0 } }, // Left
-    { { 1, 0, 0 }, { 0, 0,-1 }, {  0, 1,  0 } }, // Top
-    { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }, // Bottom
+    { { 1, 0, 0 }, { 0, 1, 0 }, {  0, 0,  1 } },
+    { {-1, 0, 0 }, { 0, 1, 0 }, {  0, 0, -1 } },
+    { { 0, 0,-1 }, { 0, 1, 0 }, {  1, 0,  0 } },
+    { { 0, 0, 1 }, { 0, 1, 0 }, { -1, 0,  0 } },
+    { { 1, 0, 0 }, { 0, 0,-1 }, {  0, 1,  0 } },
+    { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } },
 };
 
-class Plane {
+class Plane : public Object {
 public:
-    Plane(const Point& position, const Direction& direction, double size);
-    Plane() = default;
+    Plane(ObjectId id, const Vector3D& position, Direction direction, double size);
 
-    void AddShape(std::unique_ptr<Shape> shape);
-    void RemoveAllShapes();
+    void AddShape(ObjectId shapeId);
+    void RemoveShape(ObjectId shapeId);
+    const std::set<ObjectId>& GetShapeIds() const;
 
 private:
-    Point position;
+    Vector3D position;
     Direction direction;
-    // Vector3D direction;
-
-    // the plane will be square
     double size = 100;
 
-    // think about making it map.
-    std::vector<std::unique_ptr<Shape>> shapes;
-
+    std::set<ObjectId> shapeIds;
 };
 
 #endif // PLANE_HPP

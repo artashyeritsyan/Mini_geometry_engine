@@ -1,11 +1,11 @@
 #include "line.hpp"
 
-Line::Line(Point startPoint, Point endPoint) : Shape(ShapeType::Line_e), start(startPoint), end(endPoint)  {}
+Line::Line(ObjectId id, const Vector3D& start, const Vector3D& end) : Shape(id, ObjectType::Line), start(start), end(end) {}
 
-double Line::Length() {
-    return start.DistanceTo(end);
+double Line::Length() const {
+    return (end - start).Length();
 }
 
-Vector3D Line::Direction() {
-    return end.GetPosition() - start.GetPosition();
+Vector3D Line::Direction() const {
+    return end - start;
 }

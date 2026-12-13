@@ -1,31 +1,12 @@
 #ifndef SHAPE_HPP
 #define SHAPE_HPP
 
-#include "../Enums/shapeType.hpp"
+#include "object.hpp"
 
-// SHAPE or GEOMETRY
-
-enum class ObjectType {
-    Plane,
-    Point,
-    Line,
-    Circle,
-
-    Count
-};
-
-class Shape {
+class Shape : public Object {
 public:
-    Shape (ShapeType tp);
-
-    const ShapeType& GetType();
-    void SetType(const ShapeType& tp);
-
+    Shape(ObjectId id, ObjectType type) : Object(id, type) {}
     virtual ~Shape() = 0;
-
-private:
-    ShapeType type;
 };
-
 
 #endif // SHAPE_HPP

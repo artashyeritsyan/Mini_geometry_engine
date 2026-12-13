@@ -20,7 +20,7 @@ private:
     unsigned short port;
     WebSocketServer server;
 
-    // Sketch sketch;
+    // Part part;
 };
 
 #endif // CONTROLLER_HPP

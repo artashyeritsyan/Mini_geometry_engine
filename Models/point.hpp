@@ -6,10 +6,9 @@
 
 class Point : public Shape {
 public:
-    explicit Point (double a_x = 0, double a_y = 0, double a_z = 0);
-    Point (const Vector3D& a_position);
+    Point(ObjectId id, const Vector3D& position);
 
-    double DistanceTo(const Point& target);
+    double DistanceTo(const Point& target) const;
 
     const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& pos);
@@ -17,6 +16,5 @@ public:
 private:
     Vector3D position;
 };
-
 
 #endif // POINT_HPP

@@ -2,24 +2,20 @@
 
 #include "../Exception/exception.hpp"
 
-Circle::Circle (double circle_diameter, double pos_x, double pos_y, double pos_z) : Shape(ShapeType::Circle_e), diameter(circle_diameter), center(pos_x, pos_y, pos_z) 
-{
-    CheckDiameterValidity(diameter);
-}
-Circle::Circle (double circle_diameter, Point position) : Shape(ShapeType::Circle_e), diameter(circle_diameter), center(position)
+Circle::Circle(ObjectId id, const Vector3D& center, double diameter) : Shape(id, ObjectType::Circle), center(center), diameter(diameter)
 {
     CheckDiameterValidity(diameter);
 }
 
 bool Circle::CheckDiameterValidity(double diameter) {
-    if (diameter  <= 0) {
+    if (diameter <= 0) {
         throw EngineException("Circle diameter must be greater than 0");
     }
 
     return true;
 }
 
-double Circle::GetDiameter() {
+double Circle::GetDiameter() const {
     return diameter;
 }
 
@@ -29,14 +25,10 @@ void Circle::SetDiameter(double new_diameter) {
     }
 }
 
-const Vector3D& Circle::GetPosition() {
-    return center.GetPosition();
+const Vector3D& Circle::GetPosition() const {
+    return center;
 }
 
 void Circle::SetPosition(const Vector3D& position) {
-    center.SetPosition(position);
-}
-
-void Circle::SetPosition(double pos_x, double pos_y, double pos_z) {
-    center = Point(pos_x, pos_y, pos_z);
+    center = position;
 }

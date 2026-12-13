@@ -2,22 +2,18 @@
 #define LINE_HPP
 
 #include "shape.hpp"
-#include "point.hpp"
+#include "vector.hpp"
 
-class Line : public Shape { 
-
+class Line : public Shape {
 public:
-    Line(Point startPoint, Point endPoint);
-    
-    double Length();
-    Vector3D Direction();
+    Line(ObjectId id, const Vector3D& start, const Vector3D& end);
+
+    double Length() const;
+    Vector3D Direction() const;
 
 private:
-    Point start;
-    Point end;
+    Vector3D start;
+    Vector3D end;
 };
-
-// TODO: check that both points needs to be in a one axis plane. 
-// Add exception if needed.
 
 #endif // LINE_HPP

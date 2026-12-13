@@ -1,27 +1,25 @@
 #ifndef CIRCLE_HPP
 #define CIRCLE_HPP
 
-#include "point.hpp"
 #include "shape.hpp"
+#include "vector.hpp"
 
-class Circle : public Shape { 
-public: 
-    explicit Circle (double circle_diameter = 1, double pos_x = 0, double pos_y = 0, double pos_z = 0);
-    Circle (double circle_diameter, Point position);
-    
-    double GetDiameter();  
+class Circle : public Shape {
+public:
+    Circle(ObjectId id, const Vector3D& center, double diameter);
+
+    double GetDiameter() const;
     void SetDiameter(double diameter);
-    
-    const Vector3D& GetPosition();
+
+    const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& position);
-    void SetPosition(double pos_x, double pos_y, double pos_z);
 
 private:
-    bool CheckDiameterValidity(double diameter);
+    static bool CheckDiameterValidity(double diameter);
 
 private:
+    Vector3D center;
     double diameter;
-    Point center;
 };
 
 #endif // CIRCLE_HPP

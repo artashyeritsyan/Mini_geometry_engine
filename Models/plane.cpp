@@ -1,19 +1,16 @@
 #include "plane.hpp"
 
-Plane::Plane(const Point& position, const Direction& direction, double size)
-        : position(position), direction(direction), size(size) {
-            
-        }
+Plane::Plane(ObjectId id, const Vector3D& position, Direction direction, double size)
+        : Object(id, ObjectType::Plane), position(position), direction(direction), size(size) {}
 
-void Plane::AddShape(std::unique_ptr<Shape> shape) {
-        shapes.push_back(std::move(shape));
-    }
+void Plane::AddShape(ObjectId shapeId) {
+    shapeIds.insert(shapeId);
+}
 
-void Plane::RemoveAllShapes()
-{
-    for (auto& shape : shapes) {
-        shape.reset();
-    }
+void Plane::RemoveShape(ObjectId shapeId) {
+    shapeIds.erase(shapeId);
+}
 
-    shapes.clear();
+const std::set<ObjectId>& Plane::GetShapeIds() const {
+    return shapeIds;
 }

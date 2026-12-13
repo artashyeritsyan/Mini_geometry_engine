@@ -93,7 +93,7 @@ void Controller::HandleCommand(ClientId client, const json& message)
         reply["description"] = description;
         server.send(client, reply);
 
-        // TODO: run the command on the Sketch, e.g. through the actions in Actions/,
+        // TODO: run the command on the Part, e.g. through the actions in Actions/,
         // and send the result back with server.send(client, ...).
     }
     catch (const EngineException& e) {
