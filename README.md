@@ -1,7 +1,41 @@
-HVH - User Guide
+ HVH mini engine
 
-Add Acton example
+#   Setup
+
+### Building the project
+
+    cmake -B build
+    cmake --build build -j$(nproc)
+
+
+### Test build command
+
+    ctest --test-dir build
+
+
+### Run the programm
+
+    ./main
+
+### Client side run
+
+Run the client in second terminal, it will automatically connect to server (if its already started)
+
+    cd websocket/client
+
+    npm install         // Optional, if not installed yet
+
+    node client.js
+
+
+# Usage 
+
+### Add Acton example
+ 
+ {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
+
     {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
+
 
     1st parameter is the Action types`
         0 - Add
@@ -49,10 +83,15 @@ Add Acton example
         Add a circle:
             {"action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4}
 
-Remove a shape:
+### Remove Action
+
+You can choose an id of the shapes only in the Active Planes
+
     {"action": 2, "id": 3}
 
-Update is not implemented yet.
+### Update
+
+Not implemented yet.
 
 
 

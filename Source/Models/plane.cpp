@@ -21,7 +21,7 @@ const std::set<unsigned int>& Plane::GetShapeIds() const {
     return shapeIds;
 }
 
-void Plane::BoundaryCheck(const Vector3D& pos, double diameter = 0) const
+void Plane::BoundaryCheck(const Vector3D& pos, double diameter) const
 {
     const PlaneAxes& axes = STANDARD_PLANES[static_cast<int>(direction)];
 
@@ -31,7 +31,7 @@ void Plane::BoundaryCheck(const Vector3D& pos, double diameter = 0) const
     const double v = Dot(d, axes.up);
 
 
-   if (std::abs(u) + diameter / 2 > size / 2 || std::abs(v) + diameter / 2 > size / 2) {
+    if (std::abs(u) + diameter / 2 > size / 2 || std::abs(v) + diameter / 2 > size / 2) {
         throw EngineException("Position is out of plane bounds");
     }
 }

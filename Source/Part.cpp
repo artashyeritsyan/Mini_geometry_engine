@@ -54,7 +54,7 @@ unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 {
     Plane& plane = GetActivePlane();
 
-    plane.BoundaryCheck(position);
+    plane.BoundaryCheck(position, diameter);
 
     objects[nextId] = std::make_unique<Circle>(nextId, position, diameter);
     plane.AddShape(nextId);
