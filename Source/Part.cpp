@@ -10,6 +10,8 @@
 unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, double size)
 {
     objects[nextId] = std::make_unique<Plane>(nextId, position, direction, size);
+    
+    planes.push_back(nextId);
     activePlaneId = nextId;
 
     return nextId++;
@@ -24,6 +26,11 @@ void Part::SelectPlane(unsigned int id)
 unsigned int Part::CreatePoint(const Vector3D& position)
 {
     Plane& plane = GetActivePlane();
+
+    // Vector3D bounds = plane
+
+    plane.BoundaryCheck(position);
+
     objects[nextId] = std::make_unique<Point>(nextId, position);
     plane.AddShape(nextId);
 
@@ -33,6 +40,10 @@ unsigned int Part::CreatePoint(const Vector3D& position)
 unsigned int Part::CreateLine(const Vector3D& start, const Vector3D& end)
 {
     Plane& plane = GetActivePlane();
+
+    plane.BoundaryCheck(start);
+    plane.BoundaryCheck(end);
+
     objects[nextId] = std::make_unique<Line>(nextId, start, end);
     plane.AddShape(nextId);
 
@@ -42,6 +53,9 @@ unsigned int Part::CreateLine(const Vector3D& start, const Vector3D& end)
 unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 {
     Plane& plane = GetActivePlane();
+
+    plane.BoundaryCheck(position);
+
     objects[nextId] = std::make_unique<Circle>(nextId, position, diameter);
     plane.AddShape(nextId);
 

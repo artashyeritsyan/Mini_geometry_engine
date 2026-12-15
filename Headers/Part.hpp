@@ -7,6 +7,7 @@
 
 #include <map>
 #include <memory>
+#include <vector>
 
 class Part {
 public:
@@ -27,6 +28,8 @@ public:
 
 private:
     std::map<unsigned int, std::unique_ptr<Object>> objects;
+
+    std::vector<unsigned int> planes;
 
     unsigned int nextId = 1;
     unsigned int activePlaneId = 0;

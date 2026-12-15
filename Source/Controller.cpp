@@ -83,10 +83,12 @@ void Controller::HandleCommand(ClientId client, const json& message)
         unsigned int id = CreateAction(part, command)->Execute();
 
         std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
+        // server.send(client, {{"type", "ok"}, {"id", id}});
         server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
     }
     catch (const EngineException& e) {
         std::cerr << "Client " << client << " error: " << e.what() << std::endl;
+        server.send(client, {{"type", "error"}, {"reason", e.what()}});
     }
     catch (const std::exception& e) {
         std::cerr << "Client " << client << " internal error: " << e.what() << std::endl;

@@ -12,6 +12,7 @@ using json = nlohmann::ordered_json;
 namespace {
 
 const int ACTION_COUNT    = static_cast<int>(ActionType::Remove) + 1;
+const int OBJECT_COUNT    = static_cast<int>(ObjectType::Circle) + 1;
 const int DIRECTION_COUNT = static_cast<int>(Direction::Bottom) + 1;
 
 const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove"};
@@ -78,7 +79,6 @@ unsigned int ReadId(const json& object) {
     return static_cast<unsigned int>(number);
 }
 
-// Accepts [x, y, z] or {"x": ..., "y": ..., "z": ...}.
 Vector3D ReadVector(const json& object, const std::string& key) {
     const json& value = Require(object, key);
 
@@ -112,7 +112,7 @@ Command ParseCommand(const json& object)
         return command;
     }
 
-    // command.object = static_cast<ObjectType>(ReadIndex(object, "type", OBJECT_COUNT));
+    command.object = static_cast<ObjectType>(ReadIndex(object, "type", OBJECT_COUNT));
 
     command.args.position = ReadVector(object, "position");
 

@@ -31,6 +31,8 @@ public:
     void RemoveShape(unsigned int shapeId);
     const std::set<unsigned int>& GetShapeIds() const;
 
+    void BoundaryCheck(const Vector3D& pos, double diameter = 0) const;
+
 private:
     Vector3D position;
     Direction direction;

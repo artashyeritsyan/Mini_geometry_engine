@@ -30,5 +30,6 @@ const Vector3D& Circle::GetPosition() const {
 }
 
 void Circle::SetPosition(const Vector3D& position) {
+
     center = position;
 }
