@@ -1,4 +1,4 @@
- HVH mini engine
+ # HVH mini engine
 
 #   Setup
 
@@ -17,13 +17,14 @@
 
     ./main
 
+
 ### Client side run
 
-Run the client in second terminal, it will automatically connect to server (if its already started)
+> Run the client in second terminal, it will automatically connect to server (if its already started)
 
     cd websocket/client
 
-    npm install         // Optional, if not installed yet
+    npm install         (Optional, if not installed yet)
 
     node client.js
 
@@ -32,10 +33,10 @@ Run the client in second terminal, it will automatically connect to server (if i
 
 ### Add Acton example
  
- {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
-
     {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
 
+
+### *Explanation*
 
     1st parameter is the Action types`
         0 - Add
@@ -91,7 +92,7 @@ You can choose an id of the shapes only in the Active Planes
 
 ### Update
 
-Not implemented yet.
+*Not implemented yet.*
 
 
 
