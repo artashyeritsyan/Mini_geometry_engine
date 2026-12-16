@@ -42,6 +42,7 @@
         0 - Add
         1 - Update
         2 - Remove
+        3 - Change Plane
 
     2nd parameter is the Object types`
         0 - Plane
@@ -50,7 +51,7 @@
         3 - Circle
 
     3rd parameter is Position (Vector3D), it is the same for all types`
-        "position": [0, 0, 0]  
+        "position": [x, y, z]  
 
     4th parameter can differs depends on Object Type`
         For Plane: size (double value)
@@ -62,12 +63,12 @@
         "direction": 0
 
         Direction types 
-            Front  - { { 1, 0, 0 }, { 0, 1, 0 }, {  0, 0,  1 } }
-            Back   - { {-1, 0, 0 }, { 0, 1, 0 }, {  0, 0, -1 } }
-            Right  - { { 0, 0,-1 }, { 0, 1, 0 }, {  1, 0,  0 } }
-            Left   - { { 0, 0, 1 }, { 0, 1, 0 }, { -1, 0,  0 } }
-            Top    - { { 1, 0, 0 }, { 0, 0,-1 }, {  0, 1,  0 } }
-            Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
+          0  Front  - { { 1, 0, 0 }, { 0, 1, 0 }, {  0, 0,  1 } }
+          1  Back   - { {-1, 0, 0 }, { 0, 1, 0 }, {  0, 0, -1 } }
+          2  Right  - { { 0, 0,-1 }, { 0, 1, 0 }, {  1, 0,  0 } }
+          3  Left   - { { 0, 0, 1 }, { 0, 1, 0 }, { -1, 0,  0 } }
+          4  Top    - { { 1, 0, 0 }, { 0, 0,-1 }, {  0, 1,  0 } }
+          5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
 
     Actions Examples`
@@ -84,32 +85,50 @@
         Add a circle:
             {"action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4}
 
-### Remove Action
-
-You can choose an id of the shapes only in the Active Planes
-
-    {"action": 2, "id": 3}
-
-### Update
+### Update Action
 
 *Not implemented yet.*
 
 
+### Remove Action
 
-You can put the commands in a list inside a .json file:
+*You can choose an id of the shapes only in the **Active** Plane*
+
+    {"action": 2, "id": 3}
+
+
+### Change Plane Action   *(not implemented yet)*
+
+*Choose the Id of the Plane you want to make an **Active***
+
+    {"action": 3, "id": 1}
+
+
+
+### Using JSON file
+
+*You can put the commands in a list inside a .json file:*
 
     [
       {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0},
       {"action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4}
     ]
 
-    And  start the client with it:
+
+*Start the client using json file:*
 
         node client.js example.json
 
-    or, when the client is already running, type:
+   *Or use a command* "file filename.json" *to give a json file while the program is working:*
 
         file example.json
 
-They run one by one, in order. There's a ready example in
-websocket/client/example.json you can try.
+The commands in file run one by one, by order. There is an example files that you can try in following paths`
+
+> websocket/client/testAdd.json
+websocket/client/testRemove.json 
+websocket/client/test1.json
+
+
+
+
