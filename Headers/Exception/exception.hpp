@@ -1,20 +1,33 @@
 #ifndef EXCEPTION_HPP
 #define EXCEPTION_HPP
 
-#include <exception>
+#include <stdexcept>
 #include <string>
 
-class EngineException : public std::exception {
-public:
-    EngineException(const char* msg) : message(msg) {}
-    EngineException(const std::string& msg) : message(msg) {}
+enum class ErrorCode {
+    InvalidCommand,
+    InvalidId,
+    ObjectNotFound,
+    WrongObjectType,
+    NoActivePlane,
+    OutsideActivePlane,
+    OutOfBounds,
+    InvalidGeometry,
+    UnsupportedAction
+};
 
-    const char* what() const noexcept {
-        return message.c_str();
+class EngineException : public std::runtime_error {
+public:
+    EngineException(ErrorCode code, const std::string& message)
+        : std::runtime_error(message), code(code) {}
+
+    ErrorCode GetCode() const
+    {
+        return code;
     }
 
 private:
-    std::string message;
+    ErrorCode code;
 };
 
 #endif // EXCEPTION_HPP

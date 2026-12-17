@@ -16,7 +16,9 @@ struct Command {
     ActionArgs args;
 };
 
-Command ParseCommand(const nlohmann::ordered_json& json);
+class Part;
+
+Command ParseCommand(const nlohmann::ordered_json& json, Part& part);
 
 std::string DescribeCommand(const Command& command);
 

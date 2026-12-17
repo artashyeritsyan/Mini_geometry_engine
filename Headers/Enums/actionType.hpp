@@ -4,7 +4,9 @@
 enum class ActionType {
     Add,
     Update,
-    Remove
+    Remove,
+    SavePlane,
+    ChoosePlane
 };
 
 #endif // ACTION_TYPE_HPP

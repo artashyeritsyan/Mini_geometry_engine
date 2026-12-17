@@ -1,11 +1,11 @@
 #include "Controller.hpp"
 
 #include <csignal>
+#include <exception>
 #include <iostream>
 #include <thread>
 
 #include "Actions/AllActions.hpp"
-#include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
 
 using json = nlohmann::ordered_json;
@@ -77,20 +77,20 @@ void Controller::HandleMessage(ClientId client, const json& message)
 void Controller::HandleCommand(ClientId client, const json& message)
 {
     try {
-        Command command = ParseCommand(message);
+        Command command = ParseCommand(message, part);
         std::string description = DescribeCommand(command);
 
         unsigned int id = CreateAction(part, command)->Execute();
 
         std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
-        // server.send(client, {{"type", "ok"}, {"id", id}});
         server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
     }
-    catch (const EngineException& e) {
-        std::cerr << "Client " << client << " error: " << e.what() << std::endl;
-        server.send(client, {{"type", "error"}, {"reason", e.what()}});
-    }
     catch (const std::exception& e) {
-        std::cerr << "Client " << client << " internal error: " << e.what() << std::endl;
+        std::cerr << "Client " << client << " error: " << e.what() << std::endl;
+        server.send(client, {{"type", "error"}, {"reason", e.what()}, {"command", message}});
+    }
+    catch (...) {
+        std::cerr << "Client " << client << " error: Unknown error" << std::endl;
+        server.send(client, {{"type", "error"}, {"reason", "Unknown error"}, {"command", message}});
     }
 }

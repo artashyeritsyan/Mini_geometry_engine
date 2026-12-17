@@ -9,7 +9,7 @@ Circle::Circle(unsigned int id, const Vector3D& center, double diameter) : Shape
 
 bool Circle::CheckDiameterValidity(double diameter) {
     if (diameter <= 0) {
-        throw EngineException("Circle diameter must be greater than 0");
+        throw EngineException(ErrorCode::InvalidGeometry, "Circle diameter must be greater than 0");
     }
 
     return true;

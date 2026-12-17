@@ -11,7 +11,7 @@ struct PlaneParams  {
     Direction direction;
 };
  
-// struct PointParams  { }; 
+struct PointParams { };
 
 struct LineParams   { 
     Vector3D end;
@@ -21,7 +21,7 @@ struct CircleParams {
     double diameter; 
 };
 
-using ShapeParams = std::variant<PlaneParams, LineParams, CircleParams>;
+using ShapeParams = std::variant<PlaneParams, PointParams, LineParams, CircleParams>;
 
 struct ActionArgs {
     Vector3D    position;   // Constant for all actions.

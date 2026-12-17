@@ -64,38 +64,69 @@ unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 
 unsigned int Part::UpdatePoint(unsigned int id, const Vector3D &position)
 {
-    auto* point = dynamic_cast<Point*>(objects.at(id).get());
+    auto* point = dynamic_cast<Point*>(&GetObject(id));
 
     if (!point) {
-        throw EngineException("Object is not a point");
+        throw EngineException(ErrorCode::WrongObjectType, "Object is not a point");
     }
 
+    Plane& plane = GetActivePlane();
+
+    if (!plane.IsContain(id)) {
+        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+    }
+
+    plane.BoundaryCheck(position);
+
     point->SetPosition(position);
+
+    return id;
 }
 
 unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vector3D &end)
 {
-    auto* line = dynamic_cast<Line*>(objects.at(id).get());
+    auto* line = dynamic_cast<Line*>(&GetObject(id));
 
     if (!line) {
-        throw EngineException("Object is not a point");
+        throw EngineException(ErrorCode::WrongObjectType, "Object is not a line");
     }
     
-    line->SetStartPos(start);
-    line->SetEndPos(end);
+    Plane& plane = GetActivePlane();
+
+    if (!plane.IsContain(id)) {
+        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+    }
+
+    plane.BoundaryCheck(start);
+    plane.BoundaryCheck(end);
+
+    line->SetPositions(start, end);
+
+    return id;
 }
 
 unsigned int Part::UpdateCircle(unsigned int id, const Vector3D &position, double diameter)
 {
-    auto* circle = dynamic_cast<Circle*>(objects.at(id).get());
+    auto* circle = dynamic_cast<Circle*>(&GetObject(id));
     
     if (!circle) {
-        throw EngineException("Object is not a point");
+        throw EngineException(ErrorCode::WrongObjectType, "Object is not a circle");
     }
     
-    circle->SetPosition(position);
-    circle->SetDiameter(diameter);
+    Plane& plane = GetActivePlane();
 
+    if (!plane.IsContain(id)) {
+        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+    }
+
+
+    /// TODO: Ask about correctness of creating new object instead of update parameters
+    Circle updatedCircle(id, position, diameter);
+    plane.BoundaryCheck(position, diameter);
+
+    *circle = updatedCircle;
+
+    return id;
 }
 
 void Part::Remove(unsigned int id)
@@ -123,7 +154,7 @@ void Part::Remove(unsigned int id)
 Object& Part::GetObject(unsigned int id)
 {
     if (objects.find(id) == objects.end()) {
-        throw EngineException("Object " + std::to_string(id) + " does not exist");
+        throw EngineException(ErrorCode::ObjectNotFound, "Object " + std::to_string(id) + " does not exist");
     }
 
     return *objects[id];
@@ -137,7 +168,7 @@ ObjectType Part::GetType(unsigned int id)
 Plane& Part::GetPlane(unsigned int id)
 {
     if (GetType(id) != ObjectType::Plane) {
-        throw EngineException("Object " + std::to_string(id) + " is not a plane");
+        throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a plane");
     }
 
     return static_cast<Plane&>(GetObject(id));
@@ -146,7 +177,7 @@ Plane& Part::GetPlane(unsigned int id)
 Shape& Part::GetShape(unsigned int id)
 {
     if (GetType(id) == ObjectType::Plane) {
-        throw EngineException("Object " + std::to_string(id) + " is not a shape");
+        throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a shape");
     }
 
     return static_cast<Shape&>(GetObject(id));
@@ -155,7 +186,7 @@ Shape& Part::GetShape(unsigned int id)
 Plane& Part::GetActivePlane()
 {
     if (activePlaneId == 0) {
-        throw EngineException("No active plane");
+        throw EngineException(ErrorCode::NoActivePlane, "No active plane");
     }
 
     return GetPlane(activePlaneId);

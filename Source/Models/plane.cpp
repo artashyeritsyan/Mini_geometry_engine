@@ -7,7 +7,13 @@ double Dot(const Vector3D& v1, const Vector3D v2) {
 }
 
 Plane::Plane(unsigned int id, const Vector3D& position, Direction direction, double size)
-        : Object(id, ObjectType::Plane), position(position), direction(direction), size(size) {}
+        : Object(id, ObjectType::Plane), position(position), direction(direction), size(size)
+{
+    if (size > MAX_PLANE_SIZE) {
+        throw EngineException(ErrorCode::InvalidGeometry,
+            "Plane size cannot be greater than " + std::to_string(MAX_PLANE_SIZE));
+    }
+}
 
 void Plane::AddShape(unsigned int shapeId) {
     shapeIds.insert(shapeId);
@@ -32,7 +38,7 @@ void Plane::BoundaryCheck(const Vector3D& pos, double diameter) const
 
 
     if (std::abs(u) + diameter / 2 > size / 2 || std::abs(v) + diameter / 2 > size / 2) {
-        throw EngineException("Position is out of plane bounds");
+        throw EngineException(ErrorCode::OutOfBounds, "Position is out of plane bounds");
     }
 }
 
@@ -42,6 +48,6 @@ bool Plane::IsContain(unsigned int id)
         return false;
     }
     else {
-        true;
+        return true;
     }
 }

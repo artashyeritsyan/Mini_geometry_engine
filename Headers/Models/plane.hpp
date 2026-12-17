@@ -8,6 +8,8 @@
 
 #include "Enums/directions.hpp"
 
+const int MAX_PLANE_SIZE = 10000;
+
 struct PlaneAxes {
     Vector3D right;
     Vector3D up;

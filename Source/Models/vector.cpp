@@ -12,7 +12,7 @@ Vector3D Vector3D::Normalized() const {
     double len = Length();
 
     if (len < EPSILON) {
-        throw EngineException("Cannot normalize a zero vector");
+        throw EngineException(ErrorCode::InvalidGeometry, "Cannot normalize a zero vector");
     }
 
     return Vector3D(x/len, y/len, z/len);

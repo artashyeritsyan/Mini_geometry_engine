@@ -88,7 +88,12 @@
 
 ### Update Action
 
-*Not implemented yet.*
+Update a shape by its ID in the active plane. Planes cannot be updated.
+
+    Point:  [1, id, [x, y, z]]
+    Line:   [1, id, [start_x, start_y, start_z], [end_x, end_y, end_z]]
+    Circle: [1, id, [x, y, z], diameter]
+
 
 
 ### Remove Action

@@ -5,8 +5,12 @@ const client = new WsClient();
 client.on('*', (message) => {
   if (message?.type === 'ok') {
     console.log(`OK (id ${message.id}):`, message.description);
-  } else if (message?.type === 'error' && message.command !== undefined) {
-    console.log('Server rejected:', message.reason, '\n  in', JSON.stringify(message.command));
+  } else if (message?.type === 'error') {
+    console.error('Error:', message.reason);
+
+    if (message.command !== undefined) {
+      console.error('  in', JSON.stringify(message.command));
+    }
   } else {
     console.log('Received:', JSON.stringify(message));
   }

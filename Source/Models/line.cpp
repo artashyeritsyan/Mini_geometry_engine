@@ -5,7 +5,7 @@
 
 namespace {
 
-bool isShareSamePlane(const Vector3D& a, const Vector3D& b) {
+bool IsOnSameAxis(const Vector3D& a, const Vector3D& b) {
     return (std::abs(a.x) < EPSILON && std::abs(b.x) < EPSILON) ||
            (std::abs(a.y) < EPSILON && std::abs(b.y) < EPSILON) ||
            (std::abs(a.z) < EPSILON && std::abs(b.z) < EPSILON);
@@ -13,14 +13,23 @@ bool isShareSamePlane(const Vector3D& a, const Vector3D& b) {
 
 } // namespace
 
-Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos) : Shape(id, ObjectType::Line), start(startPos), end(endPos) {
-    if (!isShareSamePlane(start, end)) {
-        throw EngineException("Line endpoints must share the same XY, XZ or YZ plane");
+Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos) : Shape(id, ObjectType::Line)
+{
+    SetPositions(startPos, endPos);
+}
+
+void Line::SetPositions(Vector3D startPos, Vector3D endPos)
+{
+    if (!IsOnSameAxis(startPos, endPos)) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Line endpoints must share the same XY, XZ or YZ plane");
     }
 
     if (startPos.x == endPos.x && startPos.y == endPos.y && startPos.z == endPos.z) {
-        throw EngineException("Line start and end points cannot be the same");
+        throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
     }
+
+    start = startPos;
+    end = endPos;
 }
 
 double Line::Length() const {
@@ -33,13 +42,13 @@ Vector3D Line::Direction() const {
 
 void Line::SetStartPos(const Vector3D& newPosition)
 {
-    if (isShareSamePlane(newPosition, end)) {
+    if (IsOnSameAxis(newPosition, end)) {
         start = newPosition;
     }
 }
 
 void Line::SetEndPos(const Vector3D& newPosition) {
-    if (isShareSamePlane(start, newPosition)) {
+    if (IsOnSameAxis(start, newPosition)) {
         end = newPosition;
     }
 }

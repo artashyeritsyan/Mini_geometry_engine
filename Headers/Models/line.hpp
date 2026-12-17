@@ -13,6 +13,7 @@ public:
 
     void SetStartPos(const Vector3D&);
     void SetEndPos(const Vector3D&);
+    void SetPositions(Vector3D startPos, Vector3D endPos);
 
     const Vector3D& GetStartPos() const;
     const Vector3D& GetEndPos() const;

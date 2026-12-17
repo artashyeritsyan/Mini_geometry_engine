@@ -20,38 +20,48 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
             case ObjectType::Circle:
                 return std::make_unique<AddCircle>(part, command.args);
             default:
-                throw EngineException("Unsupported object type for Add");
+                throw EngineException(ErrorCode::UnsupportedAction, "Unsupported object type for Add");
         }
 
-    case ActionType::Update:
-        if (command.id != 0) {
-            unsigned int id = command.id;
-            if (!part.GetActivePlane().IsContain(id)) {
-                /// TODO: throw an exception that
-            }
-            
-            switch (part.GetType(id)) {
-                case ObjectType::Plane:
-                    /// TODO: throw an exception that the Plane Cant be updated/modified
-                    break;
+    case ActionType::Update: {
+        unsigned int id = command.id;
 
-                case ObjectType::Point:
-                    return std::make_unique<UpdatePoint>(part, command.args, id);
-                case ObjectType::Line:
-                    return std::make_unique<UpdateLine>(part, command.args, id);
-                case ObjectType::Circle:
-                    return std::make_unique<UpdateCircle>(part, command.args, id);
-            }
-
-        } else {
-            /// TODO: throw an exception that Id cant be 0
+        if (id == 0) {
+            throw EngineException(ErrorCode::InvalidId, "Id cannot be 0");
         }
-        /// TODO: Fully change the actionStruct
+
+        ObjectType type = part.GetType(id);
+
+        if (type == ObjectType::Plane) {
+            throw EngineException(ErrorCode::UnsupportedAction, "Planes cannot be updated");
+        }
+
+        if (!part.GetActivePlane().IsContain(id)) {
+            throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+        }
+
+        switch (type) {
+            case ObjectType::Plane:
+                break;
+
+            case ObjectType::Point:
+                return std::make_unique<UpdatePoint>(part, command.args, id);
+
+            case ObjectType::Line:
+                return std::make_unique<UpdateLine>(part, command.args, id);
+
+            case ObjectType::Circle:
+                return std::make_unique<UpdateCircle>(part, command.args, id);
+        }
+
+        break;
+    }
+
     case ActionType::Remove:
         return std::make_unique<RemoveAction>(part, command.id);
-    default:
-        throw EngineException("Other actions areS not supported yet");
     }
+
+    // throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
 }
 
 unsigned int AddPlane::Execute()
@@ -94,5 +104,5 @@ unsigned int UpdateLine::Execute()
 
 unsigned int UpdateCircle::Execute()
 {
-    return 0;
+    return part.UpdateCircle(id, position, parameters.diameter);
 }
