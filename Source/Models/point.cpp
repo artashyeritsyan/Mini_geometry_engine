@@ -1,14 +1,14 @@
 #include "Models/point.hpp"
 
 #include <cmath>
+#include <stdexcept>
 
 namespace {
 
-bool ValidatePoint(const Vector3D& pos) {
+void ValidatePoint(const Vector3D& pos) {
     if (std::abs(pos.x) >= EPSILON && std::abs(pos.y) >= EPSILON && std::abs(pos.z) >= EPSILON) {
-        return false;
+        throw std::invalid_argument("At least one point coordinate must be within EPSILON of zero");
     }
-    return true;
 }
 
 } // unnamed namespace
@@ -24,7 +24,6 @@ const Vector3D& Point::GetPosition() const {
 }
 
 void Point::SetPosition(const Vector3D& pos) {
-    if (ValidatePoint(pos)) {
-        position = pos;
-    }
+    ValidatePoint(pos);
+    position = pos;
 }

@@ -19,24 +19,17 @@ const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove"};
 const char* const OBJECT_NAMES[]    = {"Plane", "Point", "Line", "Circle"};
 const char* const DIRECTION_NAMES[] = {"Front", "Back", "Right", "Left", "Top", "Bottom"};
 
-const std::size_t MAX_FIELDS[]      = {5, 3, 4, 4};
-const std::size_t MAX_ID_FIELDS     = 2;
+const std::size_t FIELD_COUNTS[]      = {5, 3, 4, 4};
+const std::size_t ID_FIELD_COUNT     = 2;
 
 [[noreturn]] void Fail(const std::string& reason) {
     throw EngineException(reason);
 }
 
-void CheckLength(const json& object, std::size_t maxFields) {
-    if (object.size() > maxFields) {
-        Fail("too many fields: expected at most " + std::to_string(maxFields)
-             + ", got " + std::to_string(object.size()));
+void CheckLength(const json& values, std::size_t expected) {
+    if (values.size() != expected) {
+        Fail("expected " + std::to_string(expected) + " values, got " + std::to_string(values.size()));
     }
-}
-
-const json& Require(const json& object, const std::string& key) {
-    const auto it = object.find(key);
-    if (it == object.end()) Fail("missing \"" + key + "\"");
-    return *it;
 }
 
 // Accepts a JSON number (4) or a number written as a string ("4").
@@ -52,43 +45,33 @@ double ToNumber(const json& value, const std::string& name) {
     Fail("\"" + name + "\" must be a number");
 }
 
-double ReadNumber(const json& object, const std::string& key) {
-    return ToNumber(Require(object, key), key);
-}
-
-double ReadPositive(const json& object, const std::string& key) {
-    const double number = ReadNumber(object, key);
+double ReadPositive(const json& value, const std::string& key) {
+    const double number = ToNumber(value, key);
     if (number <= 0) Fail("\"" + key + "\" must be greater than 0");
     return number;
 }
 
-// Reads an enum index, e.g. "action": 0 for Add.
-int ReadIndex(const json& object, const std::string& key, int count) {
-    const double number = ReadNumber(object, key);
+int ReadIndex(const json& value, const std::string& key, int count) {
+    const double number = ToNumber(value, key);
     if (number != std::floor(number) || number < 0 || number >= count) {
         Fail("\"" + key + "\" must be a whole number from 0 to " + std::to_string(count - 1));
     }
     return static_cast<int>(number);
 }
 
-unsigned int ReadId(const json& object) {
-    const double number = ReadNumber(object, "id");
+unsigned int ReadId(const json& value) {
+    const double number = ToNumber(value, "id");
     if (number != std::floor(number) || number < 1 || number > UINT_MAX) {
         Fail("\"id\" must be a whole number greater than 0");
     }
     return static_cast<unsigned int>(number);
 }
 
-Vector3D ReadVector(const json& object, const std::string& key) {
-    const json& value = Require(object, key);
-
+Vector3D ReadVector(const json& value, const std::string& key) {
     if (value.is_array() && value.size() == 3) {
         return Vector3D(ToNumber(value[0], key + "[0]"),
                         ToNumber(value[1], key + "[1]"),
                         ToNumber(value[2], key + "[2]"));
-    }
-    if (value.is_object()) {
-        return Vector3D(ReadNumber(value, "x"), ReadNumber(value, "y"), ReadNumber(value, "z"));
     }
     Fail("\"" + key + "\" must be [x, y, z]");
 }
@@ -99,41 +82,40 @@ std::ostream& operator<<(std::ostream& out, const Vector3D& vector) {
 
 } // namespace
 
-Command ParseCommand(const json& object)
+Command ParseCommand(const json& values)
 {
-    if (!object.is_object()) Fail("a command must be a JSON object");
+    if (!values.is_array() || values.size() < 2) Fail("expected [action, type, ...] or [action, id]");
 
     Command command{};
-    command.action = static_cast<ActionType>(ReadIndex(object, "action", ACTION_COUNT));
+    command.action = static_cast<ActionType>(ReadIndex(values[0], "action", ACTION_COUNT));
 
     if (command.action != ActionType::Add) {
-        command.id = ReadId(object);
-        CheckLength(object, MAX_ID_FIELDS);
+        CheckLength(values, ID_FIELD_COUNT);
+        command.id = ReadId(values[1]);
         return command;
     }
 
-    command.object = static_cast<ObjectType>(ReadIndex(object, "type", OBJECT_COUNT));
+    command.object = static_cast<ObjectType>(ReadIndex(values[1], "type", OBJECT_COUNT));
 
-    command.args.position = ReadVector(object, "position");
+    CheckLength(values, FIELD_COUNTS[static_cast<int>(command.object)]);
+    command.args.position = ReadVector(values[2], "position");
 
     switch (command.object) {
     case ObjectType::Plane:
         command.args.params = PlaneParams{
-            ReadPositive(object, "size"),
-            static_cast<Direction>(ReadIndex(object, "direction", DIRECTION_COUNT))};
+            ReadPositive(values[3], "size"),
+            static_cast<Direction>(ReadIndex(values[4], "direction", DIRECTION_COUNT))};
         break;
     case ObjectType::Point:
         command.args.params = PointParams{};
         break;
     case ObjectType::Line:
-        command.args.params = LineParams{ReadVector(object, "end")};
+        command.args.params = LineParams{ReadVector(values[3], "end")};
         break;
     case ObjectType::Circle:
-        command.args.params = CircleParams{ReadPositive(object, "diameter")};
+        command.args.params = CircleParams{ReadPositive(values[3], "diameter")};
         break;
     }
-
-    CheckLength(object, MAX_FIELDS[static_cast<int>(command.object)]);
 
     return command;
 }

@@ -48,14 +48,14 @@ void Controller::HandleMessage(ClientId client, const json& message)
 {
     std::cout << "Client " << client << ": " << message << std::endl;
 
-    if (message.is_array()) {
+    if (message.is_array() && (message.empty() || message.front().is_array())) {
         for (const json& command : message) {
             HandleCommand(client, command);
         }
         return;
     }
 
-    if (message.contains("action")) {
+    if (message.is_array()) {
         HandleCommand(client, message);
         return;
     }
@@ -70,7 +70,7 @@ void Controller::HandleMessage(ClientId client, const json& message)
     }
     else {
         server.send(client, {{"type", "error"},
-                             {"reason", "expected a command with \"action\", or a text or ping message"}});
+                             {"reason", "expected a command array, or a text or ping message"}});
     }
 }
 

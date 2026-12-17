@@ -31,9 +31,10 @@
 
 # Usage 
 
-### Add Acton example
+### Add action example
  
-    {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
+    [0, 0, [3, 4, 0], 100, 0]
+    [Action, Type, [pos_x, pos_y, pos_z], size, direction]
 
 
 ### *Explanation*
@@ -51,7 +52,7 @@
         3 - Circle
 
     3rd parameter is Position (Vector3D), it is the same for all types`
-        "position": [x, y, z]  
+        [x, y, z]
 
     4th parameter can differs depends on Object Type`
         For Plane: size (double value)
@@ -60,7 +61,7 @@
         For Circle: diameter (double value)
 
     5th parameter is only for Plane type`
-        "direction": 0
+        0 (Front)
 
         Direction types 
           0  Front  - { { 1, 0, 0 }, { 0, 1, 0 }, {  0, 0,  1 } }
@@ -74,16 +75,16 @@
     Actions Examples`
 
         Add a plane:
-            {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0}
+            [0, 0, [0, 0, 0], 100, 0]
 
         Add a point:
-            {"action": 0, "type": 1, "position": [1, 2, 0]}
+            [0, 1, [1, 2, 0]]
 
         Add a line:
-            {"action": 0, "type": 2, "position": [0, 0, 0], "end": [3, 4, 0]}
+            [0, 2, [0, 0, 0], [3, 4, 0]]
 
         Add a circle:
-            {"action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4}
+            [0, 3, [1, 1, 0], 4]
 
 ### Update Action
 
@@ -94,14 +95,14 @@
 
 *You can choose an id of the shapes only in the **Active** Plane*
 
-    {"action": 2, "id": 3}
+    [2, 3]
 
 
 ### Change Plane Action   *(not implemented yet)*
 
 *Choose the Id of the Plane you want to make an **Active***
 
-    {"action": 3, "id": 1}
+    [3, 1]
 
 
 
@@ -110,8 +111,8 @@
 *You can put the commands in a list inside a .json file:*
 
     [
-      {"action": 0, "type": 0, "position": [0, 0, 0], "size": 100, "direction": 0},
-      {"action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4}
+      [0, 0, [0, 0, 0], 100, 0],
+      [0, 3, [1, 1, 0], 4]
     ]
 
 
@@ -126,8 +127,10 @@
 The commands in file run one by one, by order. There is an example files that you can try in following paths`
 
 > websocket/client/testAdd.json
-websocket/client/testRemove.json 
-websocket/client/test1.json
+
+>websocket/client/testRemove.json
+
+>websocket/client/test1.json
 
 
 
