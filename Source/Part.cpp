@@ -62,6 +62,42 @@ unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
     return nextId++;
 }
 
+unsigned int Part::UpdatePoint(unsigned int id, const Vector3D &position)
+{
+    auto* point = dynamic_cast<Point*>(objects.at(id).get());
+
+    if (!point) {
+        throw EngineException("Object is not a point");
+    }
+
+    point->SetPosition(position);
+}
+
+unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vector3D &end)
+{
+    auto* line = dynamic_cast<Line*>(objects.at(id).get());
+
+    if (!line) {
+        throw EngineException("Object is not a point");
+    }
+    
+    line->SetStartPos(start);
+    line->SetEndPos(end);
+}
+
+unsigned int Part::UpdateCircle(unsigned int id, const Vector3D &position, double diameter)
+{
+    auto* circle = dynamic_cast<Circle*>(objects.at(id).get());
+    
+    if (!circle) {
+        throw EngineException("Object is not a point");
+    }
+    
+    circle->SetPosition(position);
+    circle->SetDiameter(diameter);
+
+}
+
 void Part::Remove(unsigned int id)
 {
     if (GetType(id) == ObjectType::Plane) {

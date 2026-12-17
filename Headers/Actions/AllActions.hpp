@@ -51,42 +51,57 @@ private:
 // -------------------- Update Actions -------------------- //
 // Not implemented yet
 
-class UpdatePlane : public Action {
-public:
-    UpdatePlane(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
-    unsigned int Execute() override;
+// class UpdatePlane : public Action {
+// public:
+//     UpdatePlane(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
+//     unsigned int Execute() override;
 
-private:
-    Vector3D position;
-    PlaneParams parameters;
-};
+// private:
+//     Vector3D position;
+//     PlaneParams parameters;
+// };
 
 class UpdatePoint : public Action {
 public:
-    UpdatePoint(const ActionArgs& args) : Action(part), position(args.position) {}
+    UpdatePoint(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), id(id) {}
     unsigned int Execute() override;
 
 private:
     Vector3D position;
+    unsigned int id;
 };
 
 class UpdateLine : public Action {
 public:
-    UpdateLine(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
+    UpdateLine(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)), id(id) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
     LineParams parameters;  
+    unsigned int id;
 };
 
 class UpdateCircle : public Action {
 public:
-    UpdateCircle(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
+    UpdateCircle(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)), id(id) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
     CircleParams parameters;
+    unsigned int id;
 };
+
+
+// class UpdateAction : public Action {
+// public:
+//     UpdateAction(const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
+//     unsigned int Execute() override;
+// private:
+//     Vector3D position;
+//     LineParams parameters;  
+// };
+
+
 
 // -------------------- Remove Actions -------------------- //
 

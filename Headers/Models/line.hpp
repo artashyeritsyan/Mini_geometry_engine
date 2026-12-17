@@ -6,10 +6,16 @@
 
 class Line : public Shape {
 public:
-    Line(unsigned int id, const Vector3D& start, const Vector3D& end);
+    Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos);
 
     double Length() const;
     Vector3D Direction() const;
+
+    void SetStartPos(const Vector3D&);
+    void SetEndPos(const Vector3D&);
+
+    const Vector3D& GetStartPos() const;
+    const Vector3D& GetEndPos() const;
 
 private:
     Vector3D start;

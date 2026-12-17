@@ -106,9 +106,9 @@ Command ParseCommand(const json& values)
             ReadPositive(values[3], "size"),
             static_cast<Direction>(ReadIndex(values[4], "direction", DIRECTION_COUNT))};
         break;
-    case ObjectType::Point:
-        command.args.params = PointParams{};
-        break;
+    // case ObjectType::Point:
+    //     command.args.params = PointParams{};
+    //     break;
     case ObjectType::Line:
         command.args.params = LineParams{ReadVector(values[3], "end")};
         break;

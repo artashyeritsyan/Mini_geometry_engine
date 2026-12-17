@@ -9,7 +9,6 @@
 #include "Models/shape.hpp"
 #include "Models/shapeParams.hpp"
 
-// One instruction from a client, e.g. "add a circle at (1, 1, 0) with diameter 4".
 struct Command {
     ActionType action;
     ObjectType object;

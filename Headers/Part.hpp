@@ -17,6 +17,12 @@ public:
     unsigned int CreatePoint(const Vector3D& position);
     unsigned int CreateLine(const Vector3D& start, const Vector3D& end);
     unsigned int CreateCircle(const Vector3D& position, double diameter);
+    
+    unsigned int UpdatePoint(unsigned int id, const Vector3D& newPosition);
+    unsigned int UpdateLine(unsigned int id, const Vector3D& start, const Vector3D& end);
+    unsigned int UpdateCircle(unsigned int id, const Vector3D& position, double diameter);
+    
+    // unsigned int UpdateObject(unsigned int id, )
 
     void Remove(unsigned int id);
 

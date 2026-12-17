@@ -33,6 +33,8 @@ public:
 
     void BoundaryCheck(const Vector3D& pos, double diameter = 0) const;
 
+    bool IsContain(unsigned int id);
+
 private:
     Vector3D position;
     Direction direction;

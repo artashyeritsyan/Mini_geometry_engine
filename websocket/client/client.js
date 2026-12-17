@@ -21,7 +21,7 @@ for (const path of process.argv.slice(2)) {
 }
 
 console.log(`Type a line and press Enter to send it. Ctrl+D quits.
-  {"action":0,"type":1,"position":[1,2,0]}   sends JSON (a command)
+  [0, 1, [1, 2, 0]]                         sends JSON (a command)
   file example.json                          sends a .json file
   anything else                              sends a text message`);
 

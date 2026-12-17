@@ -35,3 +35,13 @@ void Plane::BoundaryCheck(const Vector3D& pos, double diameter) const
         throw EngineException("Position is out of plane bounds");
     }
 }
+
+bool Plane::IsContain(unsigned int id)
+{
+    if (shapeIds.find(id) == shapeIds.end()) {
+        return false;
+    }
+    else {
+        true;
+    }
+}
