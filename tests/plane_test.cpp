@@ -2,13 +2,18 @@
 
 
 #include "Exception/exception.hpp"
-#include "Models/line.hpp"
 #include "Models/plane.hpp"
 
-// TEST(LineTest, LengthCheck) {
-//     Line line(1, Vector3D(0, 0, 0), Vector3D(3, 4, 0));
-//     EXPECT_NEAR(line.Length(), 5, EPSILON);
-// }
+TEST(PlaneTest, SizeMustBePositive) {
+    EXPECT_THROW(Plane(1, {0, 0, 0}, Direction::Front, -1), EngineException);
+    EXPECT_THROW(Plane(1, {0, 0, 0}, Direction::Front, 0), EngineException);
+    EXPECT_NO_THROW(Plane(1, {0, 0, 0}, Direction::Front, EPSILON / 2));
+}
 
-
-/// TODO: Add tests of Plane Boundary check for each type of shape (point, line, circle)
+TEST(PlaneTest, BoundaryAllowsRoundingWithinEpsilon) {
+    Plane plane(1, {0, 0, 0}, Direction::Front, 10);
+    EXPECT_NO_THROW(plane.BoundaryCheck({5 + EPSILON / 2, 0, 0}));
+    EXPECT_THROW(plane.BoundaryCheck({5 + 2 * EPSILON, 0, 0}), EngineException);
+    EXPECT_NO_THROW(plane.BoundaryCheck({0, -4 - EPSILON / 2, 0}, 2));
+    EXPECT_THROW(plane.BoundaryCheck({0, -4 - 2 * EPSILON, 0}, 2), EngineException);
+}

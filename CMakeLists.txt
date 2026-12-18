@@ -5,6 +5,36 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(HVH_ENABLE_ASAN "Build with AddressSanitizer" OFF)
+option(HVH_ENABLE_VALGRIND "Build with debug information for Valgrind" OFF)
+option(HVH_ENABLE_GCOV "Build with gcov coverage instrumentation" OFF)
+
+if((HVH_ENABLE_ASAN AND HVH_ENABLE_VALGRIND)
+    OR (HVH_ENABLE_ASAN AND HVH_ENABLE_GCOV)
+    OR (HVH_ENABLE_VALGRIND AND HVH_ENABLE_GCOV))
+    message(FATAL_ERROR "Enable only one of HVH_ENABLE_ASAN, HVH_ENABLE_VALGRIND, or HVH_ENABLE_GCOV")
+endif()
+
+if(HVH_ENABLE_ASAN OR HVH_ENABLE_VALGRIND OR HVH_ENABLE_GCOV)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "Instrumentation options require GCC or Clang")
+    endif()
+    add_compile_options(-g -fno-omit-frame-pointer)
+endif()
+
+if(HVH_ENABLE_ASAN)
+    add_compile_options(-fsanitize=address)
+    add_link_options(-fsanitize=address)
+endif()
+
+if(HVH_ENABLE_GCOV)
+    if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        message(FATAL_ERROR "HVH_ENABLE_GCOV requires GCC")
+    endif()
+    add_compile_options(--coverage -O0)
+    add_link_options(--coverage)
+endif()
+
 # Release by default: no optimization (-O0), but stripped. Use -DCMAKE_BUILD_TYPE=Debug for gdb.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
@@ -40,7 +70,10 @@ target_link_libraries(hvh_core PUBLIC nlohmann_json::nlohmann_json Threads::Thre
 # ---- App ----
 add_executable(main ${MAIN_SRC})
 target_link_libraries(main PRIVATE hvh_core)
-target_link_options(main PRIVATE $<$<CONFIG:Release>:-s -Wl,--gc-sections>)
+target_link_options(main PRIVATE $<$<CONFIG:Release>:-Wl,--gc-sections>)
+if(NOT HVH_ENABLE_ASAN AND NOT HVH_ENABLE_VALGRIND AND NOT HVH_ENABLE_GCOV)
+    target_link_options(main PRIVATE $<$<CONFIG:Release>:-s>)
+endif()
 
 # ---- Tests (GoogleTest) ----
 file(GLOB TEST_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/*.cpp)
@@ -50,6 +83,5 @@ if(GTest_FOUND AND TEST_SRCS)
     add_executable(run_tests ${TEST_SRCS})
     set_target_properties(run_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     target_link_libraries(run_tests PRIVATE hvh_core GTest::gtest_main)
-    include(GoogleTest)
-    gtest_discover_tests(run_tests)
+    add_test(NAME all_tests COMMAND run_tests)
 endif()

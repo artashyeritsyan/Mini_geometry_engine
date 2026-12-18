@@ -84,7 +84,7 @@ void Controller::HandleCommand(ClientId client, const json& message)
     };
 
     try {
-        Command command = ParseCommand(message, part);
+        Command command = ParseCommand(message);
 
         unsigned int id = CreateAction(part, command)->Execute();
         command.id = id;

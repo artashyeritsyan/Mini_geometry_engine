@@ -7,6 +7,33 @@
     cmake -B build
     cmake --build build -j$(nproc)
 
+### Memory checking
+
+Build with AddressSanitizer:
+
+    cmake -S . -B build-asan -DHVH_ENABLE_ASAN=ON -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build-asan -j$(nproc)
+    ./build-asan/main
+
+For Valgrind, build with debug information and run the executable separately:
+
+    cmake -S . -B build-valgrind -DHVH_ENABLE_VALGRIND=ON -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build-valgrind -j$(nproc)
+    valgrind --leak-check=full --show-leak-kinds=all ./build-valgrind/main
+
+For gcov coverage, configure a separate instrumented build and run the tests:
+
+    cmake -S . -B build-gcov -DHVH_ENABLE_GCOV=ON -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build-gcov -j$(nproc)
+    ctest --test-dir build-gcov --output-on-failure
+
+Generate a coverage report for an instrumented source file (after running tests):
+
+    cd build-gcov
+    gcov -o CMakeFiles/hvh_core.dir/Source/Models \
+        CMakeFiles/hvh_core.dir/Source/Models/line.cpp.gcda
+
+Use separate build directories; ASan, Valgrind, and gcov should not be enabled together.
 
 ### Test build command
 
@@ -95,28 +122,28 @@
 
 ## Update Action
 
-Update a shape by its ID in the active plane. Planes cannot be updated.
+Update a shape by its type and ID in the active plane. Planes cannot be updated.
 
 *Query style*
 
-    Point:  [1, id, [x, y, z]]
-    Line:   [1, id, [start_x, start_y, start_z], [end_x, end_y, end_z]]
-    Circle: [1, id, [x, y, z], diameter]
+    Point:  [1, type, id, [x, y, z]]
+    Line:   [1, type, id, [start_x, start_y, start_z], [end_x, end_y, end_z]]
+    Circle: [1, type, id, [x, y, z], diameter]
 
 ### *Explanation*
 
-The structure of the Update action is the same as for Add action, only the 2nd parameter are differs, you should provide an ***ID*** instead of ***Type***
+The structure of the Update action is the same as for Add action, but it have additional parameter for providing ***ID*** right after *type* parameter.
 
-Update action examples`
+Update action examples
 
         Update a point:
-            [1, 1, [3, 4, 0]]
+            [1, 1, 5, [3, 4, 0]]
 
         Update a line:
-            [1, 2, [6, 8, 0], [15, 6, 0]]
+            [1, 2, 6, [6, 8, 0], [15, 6, 0]]
 
         Update a circle:
-            [1, 3, [5, 5, 0], 10]
+            [1, 3, 7, [5, 5, 0], 10]
 
 ## Remove Action
 

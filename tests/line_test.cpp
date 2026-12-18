@@ -39,13 +39,18 @@ TEST(LineTest, EndpointsMustShareACoordinatePlane) {
 
 TEST(LineTest, EndpointUpdatesMustStayOnASharedPlane) {
     Line line(1, Vector3D(1, 2, 0), Vector3D(3, 4, 0));
-    line.SetStartPos(Vector3D(0, 1, 2));
-    line.SetEndPos(Vector3D(3, 0, 4));
-    EXPECT_EQ(line.GetStartPos().z, 0);
-    EXPECT_EQ(line.GetEndPos().z, 0);
+    EXPECT_THROW(line.SetPositions({0, 1, 2}, {3, 0, 4}), EngineException);
+    EXPECT_NEAR(line.GetStartPos().z, 0, EPSILON);
+    EXPECT_NEAR(line.GetEndPos().z, 0, EPSILON);
 
-    line.SetStartPos(Vector3D(5, 6, 0));
-    line.SetEndPos(Vector3D(7, 8, 0));
-    EXPECT_EQ(line.GetStartPos().x, 5);
-    EXPECT_EQ(line.GetEndPos().x, 7);
+    line.SetPositions({5, 6, 0}, {7, 8, 0});
+    EXPECT_NEAR(line.GetStartPos().x, 5, EPSILON);
+    EXPECT_NEAR(line.GetEndPos().x, 7, EPSILON);
+}
+
+TEST(LineTest, RejectsLengthsBelowEpsilon) {
+    Line line(1, {0, 0, 0}, {1, 0, 0});
+    EXPECT_THROW(line.SetPositions({0, 0, 0}, {EPSILON / 2, 0, 0}), EngineException);
+    EXPECT_NEAR(line.Length(), 1, EPSILON);
+    EXPECT_NO_THROW(line.SetPositions({0, 0, 0}, {EPSILON, 0, 0}));
 }

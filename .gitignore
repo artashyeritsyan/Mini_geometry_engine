@@ -4,6 +4,7 @@
 
 # Build folders
 build/
+/build-*/
 
 # Executables
 /main

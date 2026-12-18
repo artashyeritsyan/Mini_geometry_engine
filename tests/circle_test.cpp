@@ -5,7 +5,7 @@
 #include "Models/circle.hpp"
 
 
-TEST(CircleTest, LengthCheck) {
+TEST(CircleTest, CorrectDiameter) {
     EXPECT_NEAR(Circle(1, Vector3D(0, 0, 0), 10).GetDiameter(), 10, EPSILON);
     
 }

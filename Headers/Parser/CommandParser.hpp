@@ -13,12 +13,11 @@ struct Command {
     ActionType action;
     ObjectType object;
     unsigned int id = 0;
-    ActionArgs args;
+    Vector3D position{};
+    ShapeParams params{};
 };
 
-class Part;
-
-Command ParseCommand(const nlohmann::ordered_json& json, Part& part);
+Command ParseCommand(const nlohmann::ordered_json& json);
 
 std::string DescribeCommand(const Command& command);
 

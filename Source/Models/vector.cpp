@@ -4,7 +4,11 @@
 
 #include "Exception/exception.hpp"
 
-double Vector3D::Length() const {
+Vector3D::Vector3D(double a_x, double a_y, double a_z) : x(a_x), y(a_y), z(a_z) {}
+
+
+double Vector3D::Length() const
+{
     return std::sqrt(x*x + y*y + z*z);
 }
 
