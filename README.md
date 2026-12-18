@@ -31,10 +31,14 @@
 
 # Usage 
 
-### Add action example
- 
-    [0, 0, [3, 4, 0], 100, 0]
-    [Action, Type, [pos_x, pos_y, pos_z], size, direction]
+## Add Action
+
+ *Query style`*
+
+    Plane:  [Action, Type, [x, y, z], size, direction]
+    Point:  [Action, Type, [x, y, z]]
+    Line:   [Action, Type, [st_x, st_y, st_z], [end_x, end_y, end_z]]
+    Circle: [Action, Type, [x, y, z], diameter]
 
 
 ### *Explanation*
@@ -72,7 +76,7 @@
           5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
 
-    Actions Examples`
+    Add action Examples`
 
         Add a plane:
             [0, 0, [0, 0, 0], 100, 0]
@@ -86,29 +90,69 @@
         Add a circle:
             [0, 3, [1, 1, 0], 4]
 
-### Update Action
+## Update Action
 
 Update a shape by its ID in the active plane. Planes cannot be updated.
+
+*Query style*
 
     Point:  [1, id, [x, y, z]]
     Line:   [1, id, [start_x, start_y, start_z], [end_x, end_y, end_z]]
     Circle: [1, id, [x, y, z], diameter]
 
+### *Explanation*
+
+The structure of the Update action is the same as for Add action, only the 2nd parameter are differs, you should provide an ***ID*** instead of ***Type***
+
+Update action examples`
+
+        Update a point:
+            [1, 1, [3, 4, 0]]
+
+        Update a line:
+            [1, 2, [6, 8, 0], [15, 6, 0]]
+
+        Update a circle:
+            [1, 3, [5, 5, 0], 10]
+
+## Remove Action
+
+To remove an object you should to choose the action (2) and **ID** of the object*
+- *You can choose an **ID** of the shapes only in the **Active** Plane*
+- *If you remove a Plane al the objects in it will be **Removed** as well*
 
 
-### Remove Action
+*Query style*
 
-*You can choose an id of the shapes only in the **Active** Plane*
+    [2, id]
+    [2, id]
+
+Remove action examples`
 
     [2, 3]
+    [2, 15]
 
 
-### Change Plane Action   *(not implemented yet)*
+## Deactivate Plane Action
+
+*Deactivates the current active plane*
+- *Only **Planes** can be deactivated*
+
+ Deactivate action examples`
+
+    [3]
+   
+
+
+## Set Active Plane Action
 
 *Choose the Id of the Plane you want to make an **Active***
+- *You cant activate another plane without **Deactivating** the current plane* 
 
-    [3, 1]
+*Query style*
 
+    [4, id]
+    [4, id]
 
 
 ### Using JSON file
@@ -134,6 +178,8 @@ The commands in file run one by one, by order. There is an example files that yo
 > websocket/client/testAdd.json
 
 >websocket/client/testRemove.json
+
+>websocket/client/testUpdate.json
 
 >websocket/client/test1.json
 

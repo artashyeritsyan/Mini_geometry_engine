@@ -21,7 +21,7 @@ Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos) : 
 void Line::SetPositions(Vector3D startPos, Vector3D endPos)
 {
     if (!IsOnSameAxis(startPos, endPos)) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Line endpoints must share the same XY, XZ or YZ plane");
+        throw EngineException(ErrorCode::InvalidGeometry, "Line endpoints must be on the same axis (XY, XZ or YZ)");
     }
 
     if (startPos.x == endPos.x && startPos.y == endPos.y && startPos.z == endPos.z) {
