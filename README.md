@@ -17,6 +17,9 @@
 
     ./main
 
+### Clean command
+
+    cmake --build build --target clean
 
 ### Client side run
 

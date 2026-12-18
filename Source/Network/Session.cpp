@@ -63,7 +63,7 @@ void Session::handleMessage(const std::string& text) {
         });
     } catch (const std::exception& e) {  // json::exception, or the depth error above
         std::cerr << "Invalid JSON from client: " << e.what() << std::endl;
-        sendError(std::string("invalid JSON: ") + e.what());
+        sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
         return;
     }
 
@@ -73,12 +73,12 @@ void Session::handleMessage(const std::string& text) {
         callbacks_.onMessage(message);
     } catch (const std::exception& e) {
         std::cerr << "Message handler failed: " << e.what() << std::endl;
-        sendError("message could not be handled");
+        sendError(ErrorCode::InternalError, "message could not be handled");
     }
 }
 
-void Session::sendError(const std::string& reason) {
-    const json error = {{"type", "error"}, {"reason", reason}};
+void Session::sendError(ErrorCode code, const std::string& reason) {
+    const json error = {{"type", "error"}, {"code", ErrorCodeName(code)}, {"reason", reason}};
     send(std::make_shared<const std::string>(ToJsonText(error)));
 }
 

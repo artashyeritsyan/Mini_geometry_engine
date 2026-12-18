@@ -6,6 +6,7 @@
 #include <thread>
 
 #include "Actions/AllActions.hpp"
+#include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
 
 using json = nlohmann::ordered_json;
@@ -69,13 +70,19 @@ void Controller::HandleMessage(ClientId client, const json& message)
         server.send(client, {{"type", "echo"}, {"text", text}});
     }
     else {
-        server.send(client, {{"type", "error"},
+        server.send(client, {{"type", "error"}, {"code", ErrorCodeName(ErrorCode::InvalidCommand)},
                              {"reason", "expected a command array, or a text or ping message"}});
     }
 }
 
 void Controller::HandleCommand(ClientId client, const json& message)
 {
+    auto sendError = [&](ErrorCode code, const char* reason) {
+        std::cerr << "Client " << client << " error: " << reason << std::endl;
+        server.send(client, {{"type", "error"}, {"code", ErrorCodeName(code)},
+                             {"reason", reason}, {"command", message}});
+    };
+
     try {
         Command command = ParseCommand(message, part);
 
@@ -86,12 +93,13 @@ void Controller::HandleCommand(ClientId client, const json& message)
         std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
         server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
     }
+    catch (const EngineException& e) {
+        sendError(e.GetCode(), e.what());
+    }
     catch (const std::exception& e) {
-        std::cerr << "Client " << client << " error: " << e.what() << std::endl;
-        server.send(client, {{"type", "error"}, {"reason", e.what()}, {"command", message}});
+        sendError(ErrorCode::InternalError, e.what());
     }
     catch (...) {
-        std::cerr << "Client " << client << " error: Unknown error" << std::endl;
-        server.send(client, {{"type", "error"}, {"reason", "Unknown error"}, {"command", message}});
+        sendError(ErrorCode::InternalError, "Unknown error");
     }
 }

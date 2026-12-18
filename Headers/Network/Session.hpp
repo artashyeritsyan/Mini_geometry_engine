@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Exception/exception.hpp"
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/beast/core.hpp>
 #include <boost/beast/websocket.hpp>
@@ -30,7 +31,7 @@ private:
     void read();
     void write();
     void handleMessage(const std::string& text);
-    void sendError(const std::string& reason);
+    void sendError(ErrorCode code, const std::string& reason);
 
     boost::beast::websocket::stream<boost::beast::tcp_stream> ws_;
     boost::beast::flat_buffer buffer_;

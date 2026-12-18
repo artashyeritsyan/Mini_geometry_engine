@@ -6,7 +6,7 @@ client.on('*', (message) => {
   if (message?.type === 'ok') {
     console.log(`OK (id ${message.id}):`, message.description);
   } else if (message?.type === 'error') {
-    console.error('Error:', message.reason);
+    console.error(message.code ? `Error [${message.code}]:` : 'Error:', message.reason);
 
     if (message.command !== undefined) {
       console.error('  in', JSON.stringify(message.command));

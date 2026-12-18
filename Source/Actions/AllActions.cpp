@@ -66,7 +66,8 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
     case ActionType::Activate:
         return std::make_unique<ActivatePlane>(part, command.id);
     }
-    // throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
+    
+    throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
 }
 
 unsigned int AddPlane::Execute()
