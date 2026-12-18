@@ -2,8 +2,12 @@
 
 #include "Network/JsonText.hpp"
 
-#include <iostream>
+#include <boost/asio/buffer.hpp>
+
+#include <cstddef>
+#include <exception>
 #include <stdexcept>
+#include <utility>
 
 namespace beast = boost::beast;
 namespace websocket = beast::websocket;
@@ -12,7 +16,7 @@ using json = nlohmann::ordered_json;
 namespace {
 
 // Like Boost.JSON's default. Without a limit, a message such as [[[[...]]]] nested
-// millions of levels deep would overflow the stack when it is printed or sent back.
+// millions of levels deep would overflow the stack when it is sent back.
 constexpr int MAX_DEPTH = 32;
 
 } // namespace
@@ -30,7 +34,6 @@ void Session::start() {
 
     ws_.async_accept([self = shared_from_this()](beast::error_code ec) {
         if (ec) {
-            std::cerr << "Handshake failed: " << ec.message() << std::endl;
             return;
         }
         self->callbacks_.onOpen(self);
@@ -62,7 +65,6 @@ void Session::handleMessage(const std::string& text) {
             return true;
         });
     } catch (const std::exception& e) {  // json::exception, or the depth error above
-        std::cerr << "Invalid JSON from client: " << e.what() << std::endl;
         sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
         return;
     }
@@ -71,8 +73,7 @@ void Session::handleMessage(const std::string& text) {
     // One bad message must not take the server down.
     try {
         callbacks_.onMessage(message);
-    } catch (const std::exception& e) {
-        std::cerr << "Message handler failed: " << e.what() << std::endl;
+    } catch (const std::exception&) {
         sendError(ErrorCode::InternalError, "message could not be handled");
     }
 }

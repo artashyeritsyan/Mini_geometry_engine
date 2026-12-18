@@ -6,17 +6,17 @@
 #include "Enums/directions.hpp"
 #include "Models/vector.hpp"
 
-struct PlaneParams  { 
+struct PlaneParams { 
     double size;
     Direction direction;
 };
- 
-struct LineParams   { 
+
+struct LineParams {
     Vector3D end;
 };
 
 struct CircleParams { 
-    double diameter; 
+    double diameter;
 };
 
 using ShapeParams = std::variant<std::monostate, PlaneParams, LineParams, CircleParams>;

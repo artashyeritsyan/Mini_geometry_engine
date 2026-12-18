@@ -6,7 +6,8 @@
 #include <string>
 
 #include "Enums/actionType.hpp"
-#include "Models/shape.hpp"
+#include "Models/object.hpp"
+#include "Models/vector.hpp"
 #include "Models/shapeParams.hpp"
 
 struct Command {

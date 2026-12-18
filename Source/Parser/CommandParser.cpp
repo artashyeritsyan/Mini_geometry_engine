@@ -1,9 +1,13 @@
 #include "Parser/CommandParser.hpp"
 
-#include <cmath>
+#include <charconv>
 #include <climits>
-#include <cstdlib>
+#include <cmath>
+#include <cstddef>
+#include <ostream>
 #include <sstream>
+#include <system_error>
+#include <variant>
 
 #include "Exception/exception.hpp"
 
@@ -36,21 +40,19 @@ double ToNumber(const json& value, const std::string& parameterName) {
 
     if (value.is_string()) {
         const std::string& str = value.get_ref<const std::string&>();
-        char* end = nullptr;
-        const double number = std::strtod(str.c_str(), &end); /// TODO: Fix this part, with strtod, it can transfer hexadecimal to decimal
-        if (!str.empty() && end == str.c_str() + str.size() && std::isfinite(number)) {
+        const char* first = str.data();
+        const char* last = first + str.size();
+        // from_chars accepts a leading minus but requires us to handle a plus.
+        if (str.size() > 1 && str.front() == '+' && str[1] != '-') {
+            ++first;
+        }
+        double number;
+        const auto result = std::from_chars(first, last, number, std::chars_format::general);
+        if (result.ec == std::errc{} && result.ptr == last && std::isfinite(number)) {
             return number;
         }
     }
     throw EngineException(ErrorCode::InvalidCommand, "\"" + parameterName + "\" must be a number");
-}
-
-double ReadPositive(const json& value, const std::string& parameterName) {
-    const double number = ToNumber(value, parameterName);
-    if (number <= 0) {
-        throw EngineException(ErrorCode::InvalidCommand, "\"" + parameterName + "\" must be greater than 0");
-    }
-    return number;
 }
 
 int ReadIndex(const json& value, const std::string& parameterName, int count) {
@@ -121,7 +123,7 @@ Command ParseCommand(const json& values)
     switch (command.object) {
     case ObjectType::Plane:
         command.params = PlaneParams{
-            ReadPositive(values[positionIndex + 1], "size"),
+            ToNumber(values[positionIndex + 1], "size"),
             static_cast<Direction>(ReadIndex(values[positionIndex + 2], "direction", DIRECTION_COUNT))};
         break;
     case ObjectType::Point:
@@ -130,7 +132,7 @@ Command ParseCommand(const json& values)
         command.params = LineParams{ReadVector(values[positionIndex + 1], "end")};
         break;
     case ObjectType::Circle:
-        command.params = CircleParams{ReadPositive(values[positionIndex + 1], "diameter")};
+        command.params = CircleParams{ToNumber(values[positionIndex + 1], "diameter")};
         break;
     }
 

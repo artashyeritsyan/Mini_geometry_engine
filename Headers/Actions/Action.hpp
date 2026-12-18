@@ -11,7 +11,7 @@ public:
     virtual ~Action() = default;
 
 protected:
-    Part& part;  
+    Part& part;
 };
 
 #endif // ACTION_HPP

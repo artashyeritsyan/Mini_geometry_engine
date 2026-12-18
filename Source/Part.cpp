@@ -14,8 +14,6 @@ unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, do
     }
 
     objects[nextId] = std::make_unique<Plane>(nextId, position, direction, size);
-    
-    planes.push_back(nextId);
     activePlaneId = nextId;
 
     return nextId++;
@@ -49,6 +47,7 @@ unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
 {
     Plane& plane = GetActivePlane();
 
+    Circle::ValidateDiameter(diameter);
     plane.BoundaryCheck(position, diameter);
 
     objects[nextId] = std::make_unique<Circle>(nextId, position, diameter);
@@ -85,15 +84,12 @@ unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vect
     if (!line) {
         throw EngineException(ErrorCode::WrongObjectType, "Object is not a line");
     }
-    
     Plane& plane = GetActivePlane();
-
     if (!plane.IsContain(id)) {
         throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
     }
 
     plane.ValidateLine(start, end);
-
     line->SetPositions(start, end);
 
     return id;
@@ -102,23 +98,19 @@ unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vect
 unsigned int Part::UpdateCircle(unsigned int id, const Vector3D &position, double diameter)
 {
     auto* circle = dynamic_cast<Circle*>(&GetObject(id));
-    
     if (!circle) {
         throw EngineException(ErrorCode::WrongObjectType, "Object is not a circle");
     }
-    
     Plane& plane = GetActivePlane();
-
     if (!plane.IsContain(id)) {
         throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
     }
 
-
-    /// TODO: Ask about correctness of creating new object instead of update parameters
-    Circle updatedCircle(id, position, diameter);
+    Circle::ValidateDiameter(diameter);
     plane.BoundaryCheck(position, diameter);
 
-    *circle = updatedCircle;
+    circle->SetDiameter(diameter);
+    circle->SetPosition(position);
 
     return id;
 }
@@ -156,11 +148,11 @@ void Part::Remove(unsigned int id)
         }
     }
     else {
-        for (auto& object : objects) {
-            if (object.second->GetType() == ObjectType::Plane) {
-                static_cast<Plane&>(*object.second).RemoveShape(id);
-            }
+        Plane& plane = GetActivePlane();
+        if (!plane.IsContain(id)) {
+            throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
         }
+        plane.RemoveShape(id);
     }
 
     objects.erase(id);

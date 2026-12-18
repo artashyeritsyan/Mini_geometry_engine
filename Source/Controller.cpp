@@ -2,7 +2,7 @@
 
 #include <csignal>
 #include <exception>
-#include <iostream>
+#include <string>
 #include <thread>
 
 #include "Actions/AllActions.hpp"
@@ -11,15 +11,10 @@
 
 using json = nlohmann::ordered_json;
 
-Controller::Controller(unsigned short port) : port(port), server(port)
+Controller::Controller(unsigned short port) : server(port)
 {
     server.onConnect([this](ClientId client) {
-        std::cout << "Client " << client << " connected" << std::endl;
         server.send(client, {{"type", "welcome"}});
-    });
-
-    server.onDisconnect([](ClientId client) {
-        std::cout << "Client " << client << " disconnected" << std::endl;
     });
 
     server.onMessage([this](ClientId client, const json& message) {
@@ -36,7 +31,6 @@ void Controller::RunProgram()
     pthread_sigmask(SIG_BLOCK, &signals, nullptr);
 
     std::thread network([this] { server.run(); });
-    std::cout << "Listening on ws://127.0.0.1:" << port << " (Ctrl+C to stop)" << std::endl;
 
     int signal = 0;
     sigwait(&signals, &signal);
@@ -47,9 +41,7 @@ void Controller::RunProgram()
 
 void Controller::HandleMessage(ClientId client, const json& message)
 {
-    std::cout << "Client " << client << ": " << message << std::endl;
-
-    if (message.is_array() && (message.empty() || message.front().is_array())) {
+    if (message.is_array() && !message.empty() && message.front().is_array()) {
         for (const json& command : message) {
             HandleCommand(client, command);
         }
@@ -78,7 +70,6 @@ void Controller::HandleMessage(ClientId client, const json& message)
 void Controller::HandleCommand(ClientId client, const json& message)
 {
     auto sendError = [&](ErrorCode code, const char* reason) {
-        std::cerr << "Client " << client << " error: " << reason << std::endl;
         server.send(client, {{"type", "error"}, {"code", ErrorCodeName(code)},
                              {"reason", reason}, {"command", message}});
     };
@@ -90,7 +81,6 @@ void Controller::HandleCommand(ClientId client, const json& message)
         command.id = id;
         std::string description = DescribeCommand(command);
 
-        std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
         server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
     }
     catch (const EngineException& e) {

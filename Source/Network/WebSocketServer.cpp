@@ -5,7 +5,8 @@
 
 #include <boost/asio/post.hpp>
 
-#include <iostream>
+#include <string>
+#include <utility>
 
 namespace asio = boost::asio;
 using json = nlohmann::ordered_json;
@@ -55,9 +56,7 @@ void WebSocketServer::broadcast(const json& message) {
 
 void WebSocketServer::accept() {
     acceptor_.async_accept([this](boost::system::error_code ec, tcp::socket socket) {
-        if (ec) {
-            std::cerr << "Accept failed: " << ec.message() << std::endl;
-        } else {
+        if (!ec) {
             const ClientId id = nextId_++;
             Session::Callbacks callbacks;
             callbacks.onOpen = [this, id](std::shared_ptr<Session> session) {

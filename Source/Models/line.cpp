@@ -41,4 +41,3 @@ const Vector3D& Line::GetEndPos() const
 {
     return end;
 }
-

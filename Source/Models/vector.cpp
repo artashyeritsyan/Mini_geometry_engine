@@ -9,7 +9,11 @@ Vector3D::Vector3D(double a_x, double a_y, double a_z) : x(a_x), y(a_y), z(a_z) 
 
 double Vector3D::Length() const
 {
-    return std::sqrt(x*x + y*y + z*z);
+    return std::sqrt(Dot(*this));
+}
+
+double Vector3D::Dot(const Vector3D& other) const {
+    return x * other.x + y * other.y + z * other.z;
 }
 
 Vector3D Vector3D::Normalized() const {

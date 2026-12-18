@@ -1,14 +1,13 @@
-#include <iostream>
-
 #include "Controller.hpp"
+
+#include <exception>
 
 int main() {
     try {
         Controller controller;
         controller.RunProgram();
     }
-    catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
+    catch (const std::exception&) {
         return 1;
     }
 

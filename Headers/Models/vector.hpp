@@ -9,6 +9,7 @@ public:
     Vector3D(double a_x, double a_y, double a_z);
 
     double Length() const;
+    double Dot(const Vector3D& other) const;
 
     Vector3D Normalized() const;
 

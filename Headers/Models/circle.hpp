@@ -14,8 +14,7 @@ public:
     const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& position);
 
-private:
-    static bool CheckDiameterValidity(double diameter);
+    static void ValidateDiameter(double diameter);
 
 private:
     Vector3D center;

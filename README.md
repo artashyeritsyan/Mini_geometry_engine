@@ -77,7 +77,8 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
         0 - Add
         1 - Update
         2 - Remove
-        3 - Change Plane
+        3 - Deactivate Plane
+        4 - Activate Plane
 
     2nd parameter is the Object types`
         0 - Plane
@@ -105,6 +106,11 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
           4  Top    - { { 1, 0, 0 }, { 0, 0,-1 }, {  0, 1,  0 } }
           5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
+
+Creating a plane requires no active plane. The new plane becomes active immediately.
+Its position is the center of a square with side length `1e-9 <= size <= 10000`.
+Circle diameters and line lengths must also be at least `EPSILON` (`1e-9`).
+To create another plane, deactivate the current one first with `[3]`.
 
     Add action Examples`
 
@@ -181,7 +187,6 @@ Remove action examples`
 
 *Query style*
 
-    [4, id]
     [4, id]
 
 

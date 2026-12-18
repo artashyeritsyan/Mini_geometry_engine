@@ -1,11 +1,11 @@
 #include "Actions/AllActions.hpp"
 
-#include "Models/shape.hpp"
 #include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
 
+#include <variant>
 
-/// TODO: Make the action creation more generic instead of this switch 
+
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 {
     switch (command.action) {
@@ -49,7 +49,7 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 
     case ActionType::Remove:
         return std::make_unique<RemoveAction>(part, command.id);
-        
+
     case ActionType::Deactivate:
         return std::make_unique<Deactivate>(part);
 

@@ -38,7 +38,7 @@ public:
     unsigned int Execute() override;
 private:
     Vector3D position;
-    LineParams parameters;  
+    LineParams parameters;
 };
 
 class AddCircle : public Action {
@@ -71,7 +71,7 @@ public:
     unsigned int Execute() override;
 private:
     Vector3D position;
-    LineParams parameters;  
+    LineParams parameters;
     unsigned int id;
 };
 
