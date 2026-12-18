@@ -34,6 +34,7 @@ public:
     const std::set<unsigned int>& GetShapeIds() const;
 
     void BoundaryCheck(const Vector3D& pos, double diameter = 0) const;
+    void ValidateLine(const Vector3D& start, const Vector3D& end) const;
 
     bool IsContain(unsigned int id);
 

@@ -25,8 +25,6 @@ unsigned int Part::CreatePoint(const Vector3D& position)
 {
     Plane& plane = GetActivePlane();
 
-    // Vector3D bounds = plane
-
     plane.BoundaryCheck(position);
 
     objects[nextId] = std::make_unique<Point>(nextId, position);
@@ -39,8 +37,7 @@ unsigned int Part::CreateLine(const Vector3D& start, const Vector3D& end)
 {
     Plane& plane = GetActivePlane();
 
-    plane.BoundaryCheck(start);
-    plane.BoundaryCheck(end);
+    plane.ValidateLine(start, end);
 
     objects[nextId] = std::make_unique<Line>(nextId, start, end);
     plane.AddShape(nextId);
@@ -95,8 +92,7 @@ unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vect
         throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
     }
 
-    plane.BoundaryCheck(start);
-    plane.BoundaryCheck(end);
+    plane.ValidateLine(start, end);
 
     line->SetPositions(start, end);
 

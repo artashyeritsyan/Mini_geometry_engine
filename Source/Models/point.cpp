@@ -1,7 +1,5 @@
 #include "Models/point.hpp"
 
-#include <cmath>
-
 Point::Point(unsigned int id, const Vector3D& position) : Shape(id, ObjectType::Point), position(position) {}
 
 double Point::DistanceTo(const Point& target) const {
@@ -13,7 +11,5 @@ const Vector3D& Point::GetPosition() const {
 }
 
 void Point::SetPosition(const Vector3D& pos) {
-    if (!(std::abs(pos.x) >= EPSILON && std::abs(pos.y) >= EPSILON && std::abs(pos.z) >= EPSILON)) {
-        position = pos;
-    }
+    position = pos;
 }

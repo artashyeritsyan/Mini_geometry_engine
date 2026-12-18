@@ -13,7 +13,7 @@ struct Command {
     ActionType action;
     ObjectType object;
     unsigned int id = 0;
-    Vector3D position{};
+    Vector3D position{0, 0, 0};
     ShapeParams params{};
 };
 

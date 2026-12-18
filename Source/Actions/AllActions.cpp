@@ -88,14 +88,12 @@ unsigned int RemoveAction::Execute()
 
 unsigned int UpdatePoint::Execute()
 {
-    part.UpdatePoint(id, position);
-    return id;   
+    return part.UpdatePoint(id, position);
 }
 
 unsigned int UpdateLine::Execute()
 {
-    part.UpdateLine(id, position, parameters.end);
-    return id;
+    return part.UpdateLine(id, position, parameters.end);
 }
 
 unsigned int UpdateCircle::Execute()

@@ -1,33 +1,25 @@
 #include "Models/line.hpp"
 #include "Exception/exception.hpp"
 
-#include <cmath>
-
 namespace {
 
-bool IsOnSameAxis(const Vector3D& a, const Vector3D& b) {
-    return (std::abs(a.x) < EPSILON && std::abs(b.x) < EPSILON) ||
-           (std::abs(a.y) < EPSILON && std::abs(b.y) < EPSILON) ||
-           (std::abs(a.z) < EPSILON && std::abs(b.z) < EPSILON);
+void ValidateEndpoints(const Vector3D& start, const Vector3D& end) {
+    if ((end - start).Length() < EPSILON) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
+    }
 }
 
 } // namespace
 
-Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos) : Shape(id, ObjectType::Line)
+Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos)
+    : Shape(id, ObjectType::Line), start(startPos), end(endPos)
 {
-    SetPositions(startPos, endPos);
+    ValidateEndpoints(start, end);
 }
 
 void Line::SetPositions(Vector3D startPos, Vector3D endPos)
 {
-    if (!IsOnSameAxis(startPos, endPos)) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Line endpoints must be on the same axis (XY, XZ or YZ)");
-    }
-
-    if ((endPos - startPos).Length() < EPSILON) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
-    }
-
+    ValidateEndpoints(startPos, endPos);
     start = startPos;
     end = endPos;
 }

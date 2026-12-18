@@ -6,7 +6,7 @@ constexpr double EPSILON = 1e-9;
 class Vector3D {
 
 public:
-    explicit Vector3D(double a_x, double a_y, double a_z);
+    Vector3D(double a_x, double a_y, double a_z);
 
     double Length() const;
 
