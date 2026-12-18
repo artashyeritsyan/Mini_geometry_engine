@@ -9,18 +9,16 @@
 
 unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, double size)
 {
+    if (activePlaneId != 0) {
+        throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate the current plane before creating a new one");
+    }
+
     objects[nextId] = std::make_unique<Plane>(nextId, position, direction, size);
     
     planes.push_back(nextId);
     activePlaneId = nextId;
 
     return nextId++;
-}
-
-void Part::SelectPlane(unsigned int id)
-{
-    GetPlane(id);
-    activePlaneId = id;
 }
 
 unsigned int Part::CreatePoint(const Vector3D& position)
@@ -125,6 +123,27 @@ unsigned int Part::UpdateCircle(unsigned int id, const Vector3D &position, doubl
     plane.BoundaryCheck(position, diameter);
 
     *circle = updatedCircle;
+
+    return id;
+}
+
+unsigned int Part::DeactivatePlane()
+{
+    GetActivePlane();
+    unsigned int deactivated = activePlaneId;
+    activePlaneId = 0;
+
+    return deactivated;
+}
+
+unsigned int Part::ActivatePlane(unsigned int id)
+{
+    if (activePlaneId != 0) {
+        throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate current plane to Activate another one");
+    }
+
+    GetPlane(id);  // Just checking that it is a plane before activating
+    activePlaneId = id;
 
     return id;
 }

@@ -12,11 +12,11 @@ using json = nlohmann::ordered_json;
 
 namespace {
 
-const int ACTION_COUNT    = static_cast<int>(ActionType::Remove) + 1;
+const int ACTION_COUNT    = static_cast<int>(ActionType::Activate) + 1;
 const int OBJECT_COUNT    = static_cast<int>(ObjectType::Circle) + 1;
 const int DIRECTION_COUNT = static_cast<int>(Direction::Bottom) + 1;
 
-const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove"};
+const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove", "Deactivate Plane", "Activate Plane"};
 const char* const OBJECT_NAMES[]    = {"Plane", "Point", "Line", "Circle"};
 const char* const DIRECTION_NAMES[] = {"Front", "Back", "Right", "Left", "Top", "Bottom"};
 
@@ -87,17 +87,26 @@ std::ostream& operator<<(std::ostream& out, const Vector3D& vector) {
 
 Command ParseCommand(const json& values, Part& part)
 {
-    if (!values.is_array() || values.size() < 2) {
-        throw EngineException(ErrorCode::InvalidCommand, "expected [action, type, ...] or [action, id]");
+    if (!values.is_array() || values.empty()) {
+        throw EngineException(ErrorCode::InvalidCommand, "expected a non-empty command array");
     }
 
     Command command{};
     command.action = static_cast<ActionType>(ReadIndex(values[0], "action", ACTION_COUNT));
 
-    if (command.action == ActionType::Remove) {
+    if (command.action == ActionType::Deactivate) {
+        CheckLength(values, 1);
+        return command;
+    }
+
+    if (command.action == ActionType::Remove || command.action == ActionType::Activate) {
         CheckLength(values, ID_FIELD_COUNT);
         command.id = ReadId(values[1]);
         return command;
+    }
+
+    if (values.size() < 2) {
+        throw EngineException(ErrorCode::InvalidCommand, "expected a type or id");
     }
 
     if (command.action == ActionType::Update) {

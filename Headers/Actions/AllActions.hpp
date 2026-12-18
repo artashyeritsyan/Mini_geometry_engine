@@ -114,6 +114,23 @@ private:
     unsigned int id;
 };
 
+class Deactivate : public Action {
+public:
+    Deactivate(Part& part) : Action(part) {}
+    unsigned int Execute() override;
+};
+
+class ActivatePlane : public Action {
+public:
+    ActivatePlane(Part& part, unsigned int id) : Action(part), id(id) {}
+    unsigned int Execute() override;
+
+private:
+    unsigned int id;
+};
+
+
+
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command);
 
 #endif // ALL_ACTIONS_HPP

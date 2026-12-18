@@ -12,7 +12,6 @@
 class Part {
 public:
     unsigned int CreatePlane(const Vector3D& position, Direction direction, double size);
-    void SelectPlane(unsigned int id);
 
     unsigned int CreatePoint(const Vector3D& position);
     unsigned int CreateLine(const Vector3D& start, const Vector3D& end);
@@ -23,6 +22,9 @@ public:
     unsigned int UpdateCircle(unsigned int id, const Vector3D& position, double diameter);
     
     // unsigned int UpdateObject(unsigned int id, )
+
+    unsigned int DeactivatePlane();
+    unsigned int ActivatePlane(unsigned int id);
 
     void Remove(unsigned int id);
 
@@ -38,7 +40,7 @@ private:
     std::vector<unsigned int> planes;
 
     unsigned int nextId = 1;
-    unsigned int activePlaneId = 0;
+    unsigned int activePlaneId = 0;  // If it 0 it means that nothing is Active
 };
 
 #endif // PART_HPP

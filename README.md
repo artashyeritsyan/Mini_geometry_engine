@@ -144,7 +144,7 @@ Remove action examples`
    
 
 
-## Set Active Plane Action
+## Activate Plane Action
 
 *Choose the Id of the Plane you want to make an **Active***
 - *You cant activate another plane without **Deactivating** the current plane* 

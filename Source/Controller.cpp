@@ -78,9 +78,10 @@ void Controller::HandleCommand(ClientId client, const json& message)
 {
     try {
         Command command = ParseCommand(message, part);
-        std::string description = DescribeCommand(command);
 
         unsigned int id = CreateAction(part, command)->Execute();
+        command.id = id;
+        std::string description = DescribeCommand(command);
 
         std::cout << "Client " << client << ": " << description << " -> id " << id << std::endl;
         server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});

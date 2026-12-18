@@ -59,8 +59,13 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 
     case ActionType::Remove:
         return std::make_unique<RemoveAction>(part, command.id);
-    }
+        
+    case ActionType::Deactivate:
+        return std::make_unique<Deactivate>(part);
 
+    case ActionType::Activate:
+        return std::make_unique<ActivatePlane>(part, command.id);
+    }
     // throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
 }
 
@@ -105,4 +110,14 @@ unsigned int UpdateLine::Execute()
 unsigned int UpdateCircle::Execute()
 {
     return part.UpdateCircle(id, position, parameters.diameter);
+}
+
+unsigned int Deactivate::Execute()
+{
+    return part.DeactivatePlane();
+}
+
+unsigned int ActivatePlane::Execute()
+{
+    return part.ActivatePlane(id);
 }

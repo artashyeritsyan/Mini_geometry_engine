@@ -14,7 +14,8 @@ enum class ErrorCode {
     OutsideActivePlane,
     OutOfBounds,
     InvalidGeometry,
-    UnsupportedAction
+    UnsupportedAction,
+    HaveAnActivePlane
 };  /// TODO: Add more ErrorCodes for each type of error, to make it understandable for user (rename to ErrorMessages). 
 
 class EngineException : public std::runtime_error {
