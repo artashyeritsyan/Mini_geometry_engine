@@ -32,12 +32,8 @@ bool IsJsonPath(const std::string& text)
 Session::Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks)
     : ws_(std::move(socket)), callbacks_(std::move(callbacks)) {}
 
-// Every async handler below captures `self`, a shared_ptr to this session.
-// That keeps the session alive for as long as an operation is pending.
 
 void Session::start() {
-    // Beast has no timeouts by default. These also ping idle clients, so dead
-    // connections get noticed.
     ws_.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
 
     ws_.async_accept([self = shared_from_this()](beast::error_code ec) {
@@ -51,11 +47,8 @@ void Session::start() {
 }
 
 void Session::read() {
-    // A read is always pending, even when we expect no message: Beast only
-    // answers pings and close frames while a read is running.
     ws_.async_read(buffer_, [self = shared_from_this()](beast::error_code ec, std::size_t) {
         if (ec) {
-            // Any error, including a normal close, means the connection is over.
             self->callbacks_.onClose();
             return;
         }
@@ -86,8 +79,7 @@ void Session::handleMessage(const std::string& text) {
         return;
     }
 
-    // A handler may throw on JSON that is valid but not what it expected.
-    // One bad message must not take the server down.
+
     try {
         callbacks_.onMessage(message);
     } catch (const std::exception&) {
@@ -103,14 +95,11 @@ void Session::sendError(ErrorCode code, const std::string& reason) {
 
 void Session::send(std::shared_ptr<const std::string> text) {
     writeQueue_.push_back(std::move(text));
-    // Beast allows one async_write at a time. If the queue wasn't empty, a write
-    // is already running and will pick this message up when it finishes.
     if (writeQueue_.size() == 1) write();
 }
 
 void Session::write() {
-    // The message stays in the queue during the write, because async_write
-    // doesn't copy it.
+
     ws_.async_write(boost::asio::buffer(*writeQueue_.front()),
                     [self = shared_from_this()](beast::error_code ec, std::size_t) {
         if (ec) return;  // the pending read fails too and reports the disconnect

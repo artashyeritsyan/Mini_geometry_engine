@@ -77,17 +77,37 @@ endif()
 
 # ---- Tests (GoogleTest) ----
 file(GLOB TEST_SRCS CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/tests/*.cpp)
-find_package(GTest)
+if(HVH_ENABLE_GCOV)
+    find_package(GTest REQUIRED)
+else()
+    find_package(GTest)
+endif()
 if(GTest_FOUND AND TEST_SRCS)
     enable_testing()
     add_executable(run_tests ${TEST_SRCS})
     set_target_properties(run_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     target_link_libraries(run_tests PRIVATE hvh_core GTest::gtest_main)
     if(HVH_ENABLE_GCOV)
-        # These suites and the circle command test go through the parser and actions.
-        add_test(NAME geometry_tests COMMAND run_tests
-            --gtest_filter=-UpdateTest.*:NegativeFlowTest.*:MessageParsing.*:CircleTest.CommandsCheckCenterAndRadiusBeforeCreatingOrUpdating)
+        include(GoogleTest)
+        gtest_discover_tests(run_tests)
+        find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
+        add_custom_target(coverage
+            COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/coverage.py"
+                    "${CMAKE_CTEST_COMMAND}" ${ALL_SRCS} ${TEST_SRCS}
+            DEPENDS run_tests
+            WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+            USES_TERMINAL VERBATIM)
     else()
         add_test(NAME all_tests COMMAND run_tests)
     endif()
 endif()
+
+# Each WebSocket fixture needs a fresh controller and an OS-assigned port.
+add_executable(ws_test_server EXCLUDE_FROM_ALL websocket/client/test_server.cpp)
+target_link_libraries(ws_test_server PRIVATE hvh_core)
+set_target_properties(ws_test_server PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
+add_custom_target(websocket_tests
+    COMMAND node run-tests.js "$<TARGET_FILE:ws_test_server>"
+    WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/websocket/client"
+    DEPENDS ws_test_server
+    USES_TERMINAL VERBATIM)

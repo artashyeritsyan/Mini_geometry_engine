@@ -4,13 +4,10 @@
 
 #include "Exception/exception.hpp"
 #include "Models/circle.hpp"
-#include "Actions/AllActions.hpp"
-#include "Parser/CommandParser.hpp"
 
 
 TEST(CircleTest, CorrectRadius) {
     EXPECT_NEAR(Circle(1, Vector3D(0, 0, 0), 10).GetRadius(), 10, EPSILON);
-
 }
 
 TEST(CircleTest, CenterCheck) {
@@ -19,24 +16,6 @@ TEST(CircleTest, CenterCheck) {
     EXPECT_NEAR(circle.GetPosition().y, 0, EPSILON);
     EXPECT_NEAR(circle.GetPosition().z, 0, EPSILON);
 }
-
-TEST(CircleTest, RadiusCheck) {
-    Circle circle(1, Vector3D(0, 0, 0), 10);
-    EXPECT_NEAR(circle.GetRadius(), 10, EPSILON);
-
-    circle.SetRadius(20);
-    EXPECT_NEAR(circle.GetRadius(), 20, EPSILON);
-
-    EXPECT_THROW(circle.SetRadius(0), EngineException);
-
-    EXPECT_THROW(circle.SetRadius(-5), EngineException);
-    circle.SetRadius(EPSILON);
-    EXPECT_THROW(circle.SetRadius(EPSILON / 2), EngineException);
-    EXPECT_DOUBLE_EQ(circle.GetRadius(), EPSILON);
-    EXPECT_THROW(Circle(1, {0, 0, 0}, 1e-300), EngineException);
-}
-
-
 
 TEST(CircleTest, PositionChangeCheck) {
     Circle circle(1, Vector3D(0, 0, 0), 10);
@@ -101,4 +80,20 @@ TEST(CircleTest, InvalidPositionExceptionCheck) {
     EXPECT_NEAR(circle.GetPosition().x, 1, EPSILON);
     EXPECT_NEAR(circle.GetPosition().y, 2, EPSILON);
     EXPECT_NEAR(circle.GetPosition().z, 3, EPSILON);
+}
+
+TEST(CircleTest, RadiusFullCheck) {
+    Circle circle(1, Vector3D(0, 0, 0), 10);
+    EXPECT_NEAR(circle.GetRadius(), 10, EPSILON);
+
+    circle.SetRadius(20);
+    EXPECT_NEAR(circle.GetRadius(), 20, EPSILON);
+
+    EXPECT_THROW(circle.SetRadius(0), EngineException);
+
+    EXPECT_THROW(circle.SetRadius(-5), EngineException);
+    circle.SetRadius(EPSILON);
+    EXPECT_THROW(circle.SetRadius(EPSILON / 2), EngineException);
+    EXPECT_DOUBLE_EQ(circle.GetRadius(), EPSILON);
+    EXPECT_THROW(Circle(1, {0, 0, 0}, 1e-300), EngineException);
 }

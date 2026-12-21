@@ -31,8 +31,7 @@ const char* const DIRECTION_NAMES[] = {"Front", "Back", "Right", "Left", "Top", 
 const std::size_t FIELD_COUNTS[]      = {5, 3, 4, 4};
 const std::size_t ID_FIELD_COUNT     = 2;
 
-// The JSON callback supplies the rounded number. Keep a cursor on the
-// original tokens so a command can still distinguish 1e-400 from zero.
+
 std::string_view NextNumber(std::string_view text, std::size_t& pos)
 {
     while (pos < text.size()) {
@@ -67,7 +66,6 @@ void CheckLength(const json& values, std::size_t expected) {
     }
 }
 
-// Accepts a JSON number (4) or a number written as a string ("4").
 double ToNumber(const json& value, const std::string& parameterName) {
     if (value.is_number()) {
         const double number = value.get<double>();
@@ -126,8 +124,7 @@ unsigned int ReadId(const json& value) {
     return ReadInteger(value, "id", 1, UINT_MAX);
 }
 
-// Only a decimal that rounded to exactly 10000 needs an extra check.
-// At this boundary 9.999...e3 is below it and 1.000...1e4 is above it.
+
 double ReadPlaneSize(const json& value)
 {
     const double number = ToNumber(value, "size");

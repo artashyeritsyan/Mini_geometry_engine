@@ -25,7 +25,6 @@ TEST(Vector3DTest, LenghtNegativeCheck) {
 
 TEST(Vector3DTest, LenghtZeroCheck) {
     EXPECT_NEAR(Vector3D(0, 0, 0).Length(), 0, EPSILON);
-    // EXPECT_NEAR(Vector3D(0, -4, -3).Length(), , EPSILON);
 }
 
 

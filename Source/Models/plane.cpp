@@ -40,11 +40,11 @@ void Plane::BoundaryCheck(const Vector3D& pos, double radius) const
 
     const Vector3D d = pos - position;
     d.ValidateFinite();
+    
     if (!std::isfinite(radius) || radius < 0) {
         throw EngineException(ErrorCode::InvalidGeometry, "Boundary radius must be finite and nonnegative");
     }
 
-    // Each standard normal selects exactly one coordinate.
     if (d.Dot(axes.normal) != 0.0) {
         throw EngineException(ErrorCode::OutsideActivePlane, "Position does not lie on the active plane");
     }

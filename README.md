@@ -24,8 +24,7 @@ For Valgrind, build with debug information and run the executable separately:
 For gcov coverage, configure a separate instrumented build and run the tests:
 
     cmake -S . -B build-gcov -DHVH_ENABLE_GCOV=ON -DCMAKE_BUILD_TYPE=Debug
-    cmake --build build-gcov -j$(nproc)
-    ctest --test-dir build-gcov --output-on-failure
+    cmake --build build-gcov --target coverage -j$(nproc)
 
 Generate a coverage report for an instrumented source file (after running tests):
 
@@ -47,6 +46,21 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
 ### Clean command
 
     cmake --build build --target clean
+
+### WebSocket integration tests
+
+From the project root with Node.js 22 or newer, install the client dependencies once
+and run the suite.
+
+    npm ci --prefix websocket/client
+    cmake -S . -B build
+    cmake --build build --target websocket_tests -j$(nproc)
+
+Repeat the last command after changes. Each JSON file under `websocket/client/tests/`
+runs against a fresh local server on a temporary port. No manual server startup is needed.
+For each new file, add its relative path to `websocket/client/expected.json` with
+one result per command in order. Numbers represent successful object IDs and
+strings represent expected error codes. Missing or mismatched results fail the build.
 
 ### Client side run
 
@@ -109,9 +123,9 @@ The server accepts one client at a time. Disconnect the current client before co
           5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
 
-Creating a plane requires no active plane. The new plane becomes *active* immediately.
+Creating a plane requires **no active** plane. The new plane becomes *active* immediately.
 Its position is the center of a square with side length *1 < size <= 10000*.
-Circle diameters and line lengths measured in the plane must be at least *EPSILON* (1e-9).
+Circle radius and line lengths measured in the plane must be at least *EPSILON* (1e-9).
 
 To create another plane, deactivate the current one first with *Deactivate command*.
 
@@ -182,7 +196,6 @@ Remove action examples`
     [3]
    
 
-
 ## Activate Plane Action
 
 *Choose the Id of the Plane you want to make an **Active***
@@ -211,15 +224,11 @@ Remove action examples`
 
         file example.json
 
-The commands in file run one by one, by order. There is an example files that you can try in following paths`
+*Note that only 1 client can connect at a time*
 
-> websocket/client/testAdd.json
+The commands in file run one by one, by order. There are test files that you can try in folders: plane, point, line, circle in following path` 
 
->websocket/client/testRemove.json
-
->websocket/client/testUpdate.json
-
->websocket/client/test1.json
+> websocket/client/tests/  
 
 
 

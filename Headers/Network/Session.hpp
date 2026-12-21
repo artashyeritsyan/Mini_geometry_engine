@@ -11,13 +11,12 @@
 #include <memory>
 #include <string>
 
-// One client connection. All methods must be called on the io_context thread.
 class Session : public std::enable_shared_from_this<Session> {
 public:
     struct Callbacks {
         std::function<void()> onOpen;
         std::function<void(const nlohmann::ordered_json&)> onMessage;
-        std::function<void()> onClose;  // also releases a failed handshake
+        std::function<void()> onClose;  
     };
 
     Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks);
