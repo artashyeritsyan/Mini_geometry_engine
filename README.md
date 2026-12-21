@@ -36,7 +36,9 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
 
 ### Test build command
 
-    ctest --test-dir build
+    cmake -S . -B build
+    cmake --build build --target run_tests -j$(nproc)
+    ctest --test-dir build --output-on-failure
 
 
 ### Run the programm
@@ -127,10 +129,10 @@ Creating a plane requires **no active** plane. The new plane becomes *active* im
 Its position is the center of a square with side length *1 < size <= 10000*.
 Circle radius and line lengths measured in the plane must be at least *EPSILON* (1e-9).
 
-To create another plane, deactivate the current one first with *Deactivate command*.
+*To create another plane, deactivate the current one first with **Deactivate command** *.
 
-    Add action Examples`
-
+**Add action Examples`**
+``` JSON
         Add a plane:
             [0, 0, [0, 0, 0], 100, 0]
 
@@ -142,6 +144,8 @@ To create another plane, deactivate the current one first with *Deactivate comma
 
         Add a circle:
             [0, 3, [1, 1, 0], 4]
+```
+
 
 ## Update Action
 
@@ -157,9 +161,9 @@ Update a shape by its type and ID in the active plane. Planes cannot be updated.
 
 The structure of the Update action is the same as for Add action, but it have additional parameter for providing ***ID*** right after *type* parameter.
 
-Update action examples
-
-        Update a point:
+**Update action examples`**
+``` JSON
+    Update a point:
             [1, 1, 2, [3, 4, 0]]
 
         Update a line:
@@ -167,6 +171,7 @@ Update action examples
 
         Update a circle:
             [1, 3, 4, [5, 5, 0], 10]
+```
 
 ## Remove Action
 
@@ -210,11 +215,36 @@ Remove action examples`
 
 *You can put the commands in a list inside a .json file:*
 
-    [
-      [0, 0, [0, 0, 0], 100, 0],
-      [0, 3, [1, 1, 0], 4]
-    ]
+``` JSON    
+[
+    [0, 0, [0, 0, 0], 100, 0],   // Plane
+    [0, 3, [1, 1, 0], 4]         // Circle
+]
+```
 
+User response example`
+``` JSON
+//  Plane
+{
+    "status": "ok",
+    "id": 1,
+    "action": "add",
+    "type": "plane",
+    "position": [0, 0, 0],
+    "size": 100,
+    "direction": "front"
+}
+
+//  Circle
+{
+    "status": "ok",
+    "id": 2,
+    "action": "add",
+    "type": "circle",
+    "position": [1, 1, 0],
+    "radius": 4
+}
+```
 
 *Start the client using json file:*
 
@@ -232,14 +262,28 @@ The commands in file run one by one, by order. There are test files that you can
 
 
 
+### WebSocket responses
 
-// TODO: Provide all JSON responses
+The client prints one JSON object per message. Each successful command returns
+`status`, `id` and `action`. Add and update also return `type`, `position` and
+any shape parameters. Line positions are start points. The second endpoint is `end`.
+
+```json
+{"status":"ok","id":1,"action":"add","type":"plane","position":[0,0,0],"size":10,"direction":"front"}
+{"status":"ok","id":2,"action":"add","type":"circle","position":[1,2,0],"radius":2}
+{"status":"ok","id":2,"action":"update","type":"circle","position":[0,0,0],"radius":3}
+{"status":"ok","id":2,"action":"remove"}
+```
+
+Command errors include `status` set to `error`, a machine-readable `code`, a
+human-readable `reason` and the original `command` when available.
+
+
+
+// TODO: Provide all JSON responses                    DONE
 // RemoveAction made with array with all necessary checks and tests
 // add coverage for integration (also add in readme)
-// add unit testing build lines in readme
+// add unit testing build lines in readme              DONE
 // Mak all integrations together
-// Make responses for users like JSON
+// Make responses for users like JSON                  DONE   
 // Change the tests, make them longer, more like integrated tests
-
-
-

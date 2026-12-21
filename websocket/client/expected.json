@@ -1,4 +1,11 @@
 {
+  "parser/strictTypes.json": [
+    "InvalidCommand", "InvalidCommand", "InvalidCommand", "InvalidCommand",
+    "InvalidCommand", "InvalidCommand", "InvalidCommand", "InvalidCommand",
+    "InvalidGeometry", 1,
+    "InvalidCommand", "InvalidCommand", "InvalidCommand", "InvalidCommand", 2,
+    "InvalidCommand", "InvalidCommand", "InvalidCommand", "InvalidCommand", 2
+  ],
   "circle/negAddBounds.json": [1,"OutOfBounds",2],
   "circle/negAddInactive.json": [1,1,"NoActivePlane"],
   "circle/negDeletedPlane.json": [1,2,1,1,"ObjectNotFound"],
@@ -35,6 +42,7 @@
   "plane/planewithZTest.json": [1,"OutsideActivePlane",2,3,4],
   "plane/removePlaneTest.json": [1,"HaveAnActivePlane",1,1,2],
   "plane/simpleTest.json": [1],
+  "plane/roundedSize.json": [1],
   "plane/sizeLimitTest.json": [1,1,1,"InvalidGeometry",2],
   "plane/sizeMinLimitTest.json": ["InvalidGeometry"],
   "plane/twoPlanesActivateTest.json": [1,1,2,"HaveAnActivePlane"],

@@ -1,20 +1,13 @@
 #include "Parser/CommandParser.hpp"
 
-#include <charconv>
 #include <climits>
 #include <cmath>
 #include <cstddef>
-#include <iomanip>
-#include <limits>
-#include <ostream>
-#include <sstream>
 #include <stdexcept>
 #include <string_view>
-#include <system_error>
 #include <variant>
 
 #include "Exception/exception.hpp"
-#include "Models/plane.hpp"
 
 using json = nlohmann::ordered_json;
 
@@ -24,9 +17,9 @@ const int ACTION_COUNT    = static_cast<int>(ActionType::Activate) + 1;
 const int OBJECT_COUNT    = static_cast<int>(ObjectType::Circle) + 1;
 const int DIRECTION_COUNT = static_cast<int>(Direction::Bottom) + 1;
 
-const char* const ACTION_NAMES[]    = {"Add", "Update", "Remove", "Deactivate Plane", "Activate Plane"};
-const char* const OBJECT_NAMES[]    = {"Plane", "Point", "Line", "Circle"};
-const char* const DIRECTION_NAMES[] = {"Front", "Back", "Right", "Left", "Top", "Bottom"};
+const char* const ACTION_NAMES[]    = {"add", "update", "remove", "deactivate", "activate"};
+const char* const OBJECT_NAMES[]    = {"plane", "point", "line", "circle"};
+const char* const DIRECTION_NAMES[] = {"front", "back", "right", "left", "top", "bottom"};
 
 const std::size_t FIELD_COUNTS[]      = {5, 3, 4, 4};
 const std::size_t ID_FIELD_COUNT     = 2;
@@ -72,45 +65,17 @@ double ToNumber(const json& value, const std::string& parameterName) {
         if (std::isfinite(number)) return number;
     }
 
-    if (value.is_string()) {
-        const std::string& str = value.get_ref<const std::string&>();
-        const char* first = str.data();
-        const char* last = first + str.size();
-        // from_chars accepts a leading minus but requires us to handle a plus.
-        if (str.size() > 1 && str.front() == '+' && str[1] != '-') {
-            ++first;
-        }
-        double number;
-        const auto result = std::from_chars(first, last, number, std::chars_format::general);
-        if (result.ec == std::errc{} && result.ptr == last && std::isfinite(number)) {
-            return number;
-        }
-    }
     throw EngineException(ErrorCode::InvalidCommand, "\"" + parameterName + "\" must be a number");
 }
 
-// IDs and enum indices must never pass through double. Rounding a fractional
-// ID could otherwise select an existing object for update or removal.
+
 unsigned int ReadInteger(const json& value, const std::string& name,
                          unsigned int minimum, unsigned int maximum)
 {
-    if (value.is_number_unsigned()) {
-        const auto number = value.get<json::number_unsigned_t>();
-        if (number >= minimum && number <= maximum) return static_cast<unsigned int>(number);
+    if (value.is_number_integer() && value >= minimum && value <= maximum) {
+        return value.get<unsigned int>();
     }
-    else if (value.is_number_integer()) {
-        const auto number = value.get<json::number_integer_t>();
-        if (number >= minimum && number <= maximum) return static_cast<unsigned int>(number);
-    }
-    else if (value.is_string()) {
-        const auto& text = value.get_ref<const std::string&>();
-        const char* end = text.data() + text.size();
-        unsigned int number;
-        const auto result = std::from_chars(text.data(), end, number);
-        if (result.ec == std::errc{} && result.ptr == end && number >= minimum && number <= maximum) {
-            return number;
-        }
-    }
+    
     throw EngineException(ErrorCode::InvalidCommand,
         "\"" + name + "\" must be an integer from " + std::to_string(minimum) +
         " to " + std::to_string(maximum));
@@ -125,18 +90,6 @@ unsigned int ReadId(const json& value) {
 }
 
 
-double ReadPlaneSize(const json& value)
-{
-    const double number = ToNumber(value, "size");
-    if (value.is_string() && number == MAX_PLANE_SIZE) {
-        const auto digits = SignificantDigits(value.get_ref<const std::string&>());
-        if (!digits.empty() && digits.front() == '1' && digits.find_first_of("123456789", 1) != digits.npos) {
-            throw EngineException(ErrorCode::InvalidGeometry, "Plane size cannot be greater than " + std::to_string(MAX_PLANE_SIZE));
-        }
-    }
-    return number;
-}
-
 Vector3D ReadVector(const json& value, const std::string& parameterName) {
     if (value.is_array() && value.size() == 3) {
         return Vector3D(ToNumber(value[0], parameterName + "[0]"),
@@ -146,8 +99,8 @@ Vector3D ReadVector(const json& value, const std::string& parameterName) {
     throw EngineException(ErrorCode::InvalidCommand, "\"" + parameterName + "\" must be [x, y, z]");
 }
 
-std::ostream& operator<<(std::ostream& out, const Vector3D& vector) {
-    return out << "(" << vector.x << ", " << vector.y << ", " << vector.z << ")";
+json VectorJson(const Vector3D& vector) {
+    return {vector.x, vector.y, vector.z};
 }
 
 } // namespace
@@ -168,12 +121,10 @@ json ParseMessage(const std::string& text)
         const auto token = NextNumber(text, pos);
         if (!value.is_number_float()) return true;
 
-        // Let the command parser check the original decimal before rounding
-        // can hide underflow or a value just above the maximum.
-        const double number = std::abs(value.get<double>());
-        if ((number == 0 && !SignificantDigits(token).empty()) ||
-            number == MAX_PLANE_SIZE) {
-            value = std::string(token);
+        // Reject nonzero decimals that underflowed, without dropping the rest of a batch.
+        const double number = value.get<double>();
+        if (number == 0 && !SignificantDigits(token).empty()) {
+            value = nullptr;
         }
         return true;
     });
@@ -193,7 +144,26 @@ Command ParseCommand(const json& values)
         return command;
     }
 
-    if (command.action == ActionType::Remove || command.action == ActionType::Activate) {
+    if (command.action == ActionType::Remove) {
+        CheckLength(values, ID_FIELD_COUNT);
+        const auto& ids = values[1];
+        if (ids.is_array()) {
+            if (ids.empty()) {
+                throw EngineException(ErrorCode::InvalidCommand, "Remove requires at least one ID");
+            }
+            command.ids.reserve(ids.size());
+            for (const auto& id : ids) {
+                command.ids.push_back(ReadId(id));
+            }
+        }
+        else {
+            command.ids.push_back(ReadId(ids));
+        }
+        if (command.ids.size() == 1) command.id = command.ids.front();
+        return command;
+    }
+
+    if (command.action == ActionType::Activate) {
         CheckLength(values, ID_FIELD_COUNT);
         command.id = ReadId(values[1]);
         return command;
@@ -203,20 +173,25 @@ Command ParseCommand(const json& values)
         throw EngineException(ErrorCode::InvalidCommand, "expected a type or id");
     }
 
-    command.object = static_cast<ObjectType>(ReadIndex(values[1], "type", OBJECT_COUNT));
-    const bool isUpdate = command.action == ActionType::Update;
-    const std::size_t positionIndex = isUpdate ? 3 : 2;
-    CheckLength(values, FIELD_COUNTS[static_cast<int>(command.object)] + (isUpdate ? 1 : 0));
+    const int type = ReadIndex(values[1], "type", OBJECT_COUNT);
+    command.object = static_cast<ObjectType>(type);
 
-    if (isUpdate) {
+    std::size_t positionIndex = 2;
+    if (command.action == ActionType::Update) {
+        CheckLength(values, FIELD_COUNTS[type] + 1);
         command.id = ReadId(values[2]);
+        positionIndex = 3;
     }
+    else {
+        CheckLength(values, FIELD_COUNTS[type]);
+    }
+
     command.position = ReadVector(values[positionIndex], "position");
 
     switch (command.object) {
     case ObjectType::Plane:
         command.params = PlaneParams{
-            ReadPlaneSize(values[positionIndex + 1]),
+            ToNumber(values[positionIndex + 1], "size"),
             static_cast<Direction>(ReadIndex(values[positionIndex + 2], "direction", DIRECTION_COUNT))};
         break;
     case ObjectType::Point:
@@ -232,49 +207,41 @@ Command ParseCommand(const json& values)
     return command;
 }
 
-std::string DescribeCommand(const Command& command)
+json DescribeCommand(const Command& command)
 {
-    std::ostringstream text;
-    text << std::setprecision(std::numeric_limits<double>::max_digits10);
-    text << ACTION_NAMES[static_cast<int>(command.action)] << " ";
-
-    if (command.action != ActionType::Add) {
-        text << command.id;
-
-        if (command.action == ActionType::Update) {
-            text << " at " << command.position;
-
-            if (std::holds_alternative<LineParams>(command.params)) {
-                text << " to " << std::get<LineParams>(command.params).end;
-            }
-            else if (std::holds_alternative<CircleParams>(command.params)) {
-                text << ", radius " << std::get<CircleParams>(command.params).radius;
-            }
-        }
-
-        return text.str();
+    if (command.action == ActionType::Remove && command.ids.size() > 1) {
+        return {{"status", "ok"}, {"action", "remove"}, {"ids", command.ids}};
     }
 
-    text << OBJECT_NAMES[static_cast<int>(command.object)];
+    json response = {
+        {"status", "ok"},
+        {"id", command.id},
+        {"action", ACTION_NAMES[static_cast<int>(command.action)]}
+    };
 
-    text << " at " << command.position;
+    if (command.action != ActionType::Add && command.action != ActionType::Update) {
+        return response;
+    }
+
+    response["type"] = OBJECT_NAMES[static_cast<int>(command.object)];
+    response["position"] = VectorJson(command.position);
 
     switch (command.object) {
     case ObjectType::Plane: {
         const auto& plane = std::get<PlaneParams>(command.params);
-        text << ", size " << plane.size
-             << ", direction " << DIRECTION_NAMES[static_cast<int>(plane.direction)];
+        response["size"] = plane.size;
+        response["direction"] = DIRECTION_NAMES[static_cast<int>(plane.direction)];
         break;
     }
     case ObjectType::Line:
-        text << " to " << std::get<LineParams>(command.params).end;
+        response["end"] = VectorJson(std::get<LineParams>(command.params).end);
         break;
     case ObjectType::Circle:
-        text << ", radius " << std::get<CircleParams>(command.params).radius;
+        response["radius"] = std::get<CircleParams>(command.params).radius;
         break;
-    default:
+    case ObjectType::Point:
         break;
     }
 
-    return text.str();
+    return response;
 }

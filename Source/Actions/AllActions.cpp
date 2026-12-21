@@ -44,6 +44,9 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
     }
 
     case ActionType::Remove:
+        if (command.ids.size() > 1) {
+            throw EngineException(ErrorCode::UnsupportedAction, "Batch removal is not implemented yet");
+        }
         return std::make_unique<RemoveAction>(part, command.id);
 
     case ActionType::Deactivate:

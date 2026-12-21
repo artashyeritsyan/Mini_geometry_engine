@@ -13,7 +13,7 @@ using json = nlohmann::ordered_json;
 Controller::Controller(unsigned short port) : server(port)
 {
     server.onConnect([this](ClientId client) {
-        server.send(client, {{"type", "welcome"}});
+        server.send(client, {{"status", "welcome"}});
     });
 
     server.onMessage([this](ClientId client, const json& message) {
@@ -42,16 +42,16 @@ void Controller::HandleMessage(ClientId client, const json& message)
 
     const json type = message.contains("type") ? message["type"] : json();
     if (type == "ping") {
-        server.send(client, {{"type", "pong"}});
+        server.send(client, {{"status", "pong"}});
     }
     else if (type == "text") {
         const json text = message.contains("text") ? message["text"] : json("");
-        server.send(client, {{"type", "echo"}, {"text", text}});
+        server.send(client, {{"status", "echo"}, {"text", text}});
     }
     else {
         const char* reason = "expected a command array, or a text or ping message";
         std::cerr << "Client " << client << " error [InvalidCommand]: " << reason << '\n';
-        server.send(client, {{"type", "error"}, {"code", ErrorCodeName(ErrorCode::InvalidCommand)},
+        server.send(client, {{"status", "error"}, {"code", ErrorCodeName(ErrorCode::InvalidCommand)},
                              {"reason", reason}});
     }
 }
@@ -60,18 +60,15 @@ void Controller::HandleCommand(ClientId client, const json& message)
 {
     auto sendError = [&](ErrorCode code, const char* reason) {
         std::cerr << "Client " << client << " error [" << ErrorCodeName(code) << "]: " << reason << '\n';
-        server.send(client, {{"type", "error"}, {"code", ErrorCodeName(code)},
+        server.send(client, {{"status", "error"}, {"code", ErrorCodeName(code)},
                              {"reason", reason}, {"command", message}});
     };
 
     try {
         Command command = ParseCommand(message);
 
-        unsigned int id = CreateAction(part, command)->Execute();
-        command.id = id;
-        std::string description = DescribeCommand(command);
-
-        server.send(client, {{"type", "ok"}, {"id", id}, {"description", description}});
+        command.id = CreateAction(part, command)->Execute();
+        server.send(client, DescribeCommand(command));
     }
     catch (const EngineException& e) {
         sendError(e.GetCode(), e.what());

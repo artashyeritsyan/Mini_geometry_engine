@@ -89,7 +89,7 @@ void Session::handleMessage(const std::string& text) {
 
 void Session::sendError(ErrorCode code, const std::string& reason) {
     std::cerr << "WebSocket error [" << ErrorCodeName(code) << "]: " << reason << '\n';
-    const json error = {{"type", "error"}, {"code", ErrorCodeName(code)}, {"reason", reason}};
+    const json error = {{"status", "error"}, {"code", ErrorCodeName(code)}, {"reason", reason}};
     send(std::make_shared<const std::string>(ToJsonText(error)));
 }
 

@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 
 #include <string>
+#include <vector>
 
 #include "Enums/actionType.hpp"
 #include "Models/object.hpp"
@@ -16,11 +17,12 @@ struct Command {
     unsigned int id = 0;
     Vector3D position{0, 0, 0};
     ShapeParams params{};
+    std::vector<unsigned int> ids;
 };
 
 nlohmann::ordered_json ParseMessage(const std::string& text);
 Command ParseCommand(const nlohmann::ordered_json& json);
 
-std::string DescribeCommand(const Command& command);
+nlohmann::ordered_json DescribeCommand(const Command& command);
 
 #endif // COMMAND_PARSER_HPP

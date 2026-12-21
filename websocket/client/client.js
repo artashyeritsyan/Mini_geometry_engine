@@ -3,17 +3,8 @@ import { WsClient } from './wsClient.js';
 
 const client = new WsClient();
 client.on('*', (message) => {
-  if (message?.type === 'ok') {
-    console.log(`OK (id ${message.id}):`, message.description);
-  } else if (message?.type === 'error') {
-    console.error(message.code ? `Error [${message.code}]:` : 'Error:', message.reason);
-
-    if (message.command !== undefined) {
-      console.error('  in', JSON.stringify(message.command));
-    }
-  } else {
-    console.log('Received:', JSON.stringify(message));
-  }
+  const output = message.status === 'error' ? process.stderr : process.stdout;
+  output.write(JSON.stringify(message) + '\n');
 });
 
 try {
