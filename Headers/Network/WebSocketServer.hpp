@@ -7,7 +7,6 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
-#include <unordered_map>
 
 class Session;
 
@@ -36,7 +35,8 @@ private:
 
     boost::asio::io_context ioc_;
     boost::asio::ip::tcp::acceptor acceptor_;
-    std::unordered_map<ClientId, std::shared_ptr<Session>> sessions_;
+    std::shared_ptr<Session> session_;
+    ClientId clientId_ = 0;
     ClientId nextId_ = 1;
 
     std::function<void(ClientId)> onConnect_ = [](ClientId) {};

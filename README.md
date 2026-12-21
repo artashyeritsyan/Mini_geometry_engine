@@ -50,6 +50,8 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
 
 ### Client side run
 
+The server accepts one client at a time. Disconnect the current client before connecting another. The drawing stays in memory until the server stops.
+
 > Run the client in second terminal, it will automatically connect to server (if its already started)
 
     cd websocket/client
@@ -68,7 +70,7 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
     Plane:  [Action, Type, [x, y, z], size, direction]
     Point:  [Action, Type, [x, y, z]]
     Line:   [Action, Type, [st_x, st_y, st_z], [end_x, end_y, end_z]]
-    Circle: [Action, Type, [x, y, z], diameter]
+    Circle: [Action, Type, [x, y, z], radius]
 
 
 ### *Explanation*
@@ -93,7 +95,7 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
         For Plane: size (double value)
         For Point: nothing
         For Line:  2nd position (Vector3D)
-        For Circle: diameter (double value)
+        For Circle: radius (double value)
 
     5th parameter is only for Plane type`
         0 (Front)
@@ -107,10 +109,11 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
           5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
 
-Creating a plane requires no active plane. The new plane becomes active immediately.
-Its position is the center of a square with side length `1e-9 <= size <= 10000`.
-Circle diameters and line lengths must also be at least `EPSILON` (`1e-9`).
-To create another plane, deactivate the current one first with `[3]`.
+Creating a plane requires no active plane. The new plane becomes *active* immediately.
+Its position is the center of a square with side length *1 < size <= 10000*.
+Circle diameters and line lengths measured in the plane must be at least *EPSILON* (1e-9).
+
+To create another plane, deactivate the current one first with *Deactivate command*.
 
     Add action Examples`
 
@@ -134,7 +137,7 @@ Update a shape by its type and ID in the active plane. Planes cannot be updated.
 
     Point:  [1, type, id, [x, y, z]]
     Line:   [1, type, id, [start_x, start_y, start_z], [end_x, end_y, end_z]]
-    Circle: [1, type, id, [x, y, z], diameter]
+    Circle: [1, type, id, [x, y, z], radius]
 
 ### *Explanation*
 
@@ -143,24 +146,24 @@ The structure of the Update action is the same as for Add action, but it have ad
 Update action examples
 
         Update a point:
-            [1, 1, 5, [3, 4, 0]]
+            [1, 1, 2, [3, 4, 0]]
 
         Update a line:
-            [1, 2, 6, [6, 8, 0], [15, 6, 0]]
+            [1, 2, 3, [6, 8, 0], [15, 6, 0]]
 
         Update a circle:
-            [1, 3, 7, [5, 5, 0], 10]
+            [1, 3, 4, [5, 5, 0], 10]
 
 ## Remove Action
 
-To remove an object you should to choose the action (2) and **ID** of the object*
-- *You can choose an **ID** of the shapes only in the **Active** Plane*
-- *If you remove a Plane al the objects in it will be **Removed** as well*
+Use action 2 with the object ID.
+- Remove a shape only while its own plane is active.
+- Remove a plane only when no plane is active. Send `[3]` first if any plane is active, even a different one.
+- Removing a plane also removes all its shapes.
 
 
 *Query style*
 
-    [2, id]
     [2, id]
 
 Remove action examples`

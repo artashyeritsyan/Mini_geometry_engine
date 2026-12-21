@@ -8,6 +8,13 @@
 
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 {
+    const bool needsId = command.action == ActionType::Update ||
+                         command.action == ActionType::Remove ||
+                         command.action == ActionType::Activate;
+    if (needsId && command.id == 0) {
+        throw EngineException(ErrorCode::InvalidId, "Id cannot be 0");
+    }
+
     switch (command.action) {
     case ActionType::Add:
         switch (command.object) {
@@ -24,11 +31,7 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
         }
 
     case ActionType::Update: {
-        unsigned int id = command.id;
-
-        if (id == 0) {
-            throw EngineException(ErrorCode::InvalidId, "Id cannot be 0");
-        }
+        const unsigned int id = command.id;
 
         switch (command.object) {
             case ObjectType::Plane:
@@ -77,7 +80,7 @@ unsigned int AddLine::Execute()
 
 unsigned int AddCircle::Execute()
 {
-    return part.CreateCircle(position, parameters.diameter);
+    return part.CreateCircle(position, parameters.radius);
 }
 
 unsigned int RemoveAction::Execute()
@@ -98,7 +101,7 @@ unsigned int UpdateLine::Execute()
 
 unsigned int UpdateCircle::Execute()
 {
-    return part.UpdateCircle(id, position, parameters.diameter);
+    return part.UpdateCircle(id, position, parameters.radius);
 }
 
 unsigned int Deactivate::Execute()

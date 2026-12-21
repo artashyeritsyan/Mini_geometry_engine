@@ -83,5 +83,11 @@ if(GTest_FOUND AND TEST_SRCS)
     add_executable(run_tests ${TEST_SRCS})
     set_target_properties(run_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     target_link_libraries(run_tests PRIVATE hvh_core GTest::gtest_main)
-    add_test(NAME all_tests COMMAND run_tests)
+    if(HVH_ENABLE_GCOV)
+        # These suites and the circle command test go through the parser and actions.
+        add_test(NAME geometry_tests COMMAND run_tests
+            --gtest_filter=-UpdateTest.*:NegativeFlowTest.*:MessageParsing.*:CircleTest.CommandsCheckCenterAndRadiusBeforeCreatingOrUpdating)
+    else()
+        add_test(NAME all_tests COMMAND run_tests)
+    endif()
 endif()

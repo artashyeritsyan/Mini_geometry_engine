@@ -4,7 +4,9 @@
 namespace {
 
 void ValidateEndpoints(const Vector3D& start, const Vector3D& end) {
-    if ((end - start).Length() < EPSILON) {
+    const Vector3D delta = end - start;
+    delta.ValidateFinite();
+    if (delta.Length() < EPSILON) {
         throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
     }
 }

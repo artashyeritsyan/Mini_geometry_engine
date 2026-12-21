@@ -36,7 +36,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     if (text.startsWith('file ')) {
       await client.sendFile(text.slice('file '.length).trim());
     } else if (text.startsWith('{') || text.startsWith('[')) {
-      client.send(JSON.parse(text));
+      client.sendJson(text);
     } else {
       client.send({ type: 'text', text });
     }

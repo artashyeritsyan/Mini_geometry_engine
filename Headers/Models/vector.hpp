@@ -8,6 +8,7 @@ class Vector3D {
 public:
     Vector3D(double a_x, double a_y, double a_z);
 
+    void ValidateFinite() const;
     double Length() const;
     double Dot(const Vector3D& other) const;
 

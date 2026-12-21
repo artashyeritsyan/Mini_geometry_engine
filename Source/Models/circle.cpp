@@ -2,24 +2,30 @@
 
 #include "Exception/exception.hpp"
 
-Circle::Circle(unsigned int id, const Vector3D& center, double diameter) : Shape(id, ObjectType::Circle), center(center), diameter(diameter)
+#include <cmath>
+#include <sstream>
+
+Circle::Circle(unsigned int id, const Vector3D& center, double radius) : Shape(id, ObjectType::Circle), center(center), radius(radius)
 {
-    ValidateDiameter(diameter);
+    ValidateRadius(radius);
+    center.ValidateFinite();
 }
 
-void Circle::ValidateDiameter(double diameter) {
-    if (!(diameter >= EPSILON)) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Circle diameter must be greater than 0");
+void Circle::ValidateRadius(double radius) {
+    if (!std::isfinite(radius) || radius < EPSILON) {
+        std::ostringstream message;
+        message << "Circle radius must be finite and at least " << EPSILON;
+        throw EngineException(ErrorCode::InvalidGeometry, message.str());
     }
 }
 
-double Circle::GetDiameter() const {
-    return diameter;
+double Circle::GetRadius() const {
+    return radius;
 }
 
-void Circle::SetDiameter(double new_diameter) {
-    ValidateDiameter(new_diameter);
-    diameter = new_diameter;
+void Circle::SetRadius(double new_radius) {
+    ValidateRadius(new_radius);
+    radius = new_radius;
 }
 
 const Vector3D& Circle::GetPosition() const {
@@ -27,6 +33,6 @@ const Vector3D& Circle::GetPosition() const {
 }
 
 void Circle::SetPosition(const Vector3D& position) {
-
+    position.ValidateFinite();
     center = position;
 }

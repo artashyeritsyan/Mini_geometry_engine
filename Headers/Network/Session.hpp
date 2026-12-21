@@ -15,16 +15,15 @@
 class Session : public std::enable_shared_from_this<Session> {
 public:
     struct Callbacks {
-        std::function<void(std::shared_ptr<Session>)> onOpen;
+        std::function<void()> onOpen;
         std::function<void(const nlohmann::ordered_json&)> onMessage;
-        std::function<void()> onClose;  // only called if onOpen was called
+        std::function<void()> onClose;  // also releases a failed handshake
     };
 
     Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks);
 
     void start();
 
-    // The text is shared so that a broadcast doesn't copy it for every client.
     void send(std::shared_ptr<const std::string> text);
 
 private:

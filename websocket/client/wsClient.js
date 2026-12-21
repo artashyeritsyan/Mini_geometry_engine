@@ -20,15 +20,19 @@ export class WsClient {
     this.#socket.send(JSON.stringify(obj));
   }
 
-  async sendFile(path) {
-    const text = await readFile(path, 'utf8');
-    let message;
+  sendJson(text, source = 'Input') {
+    // Preserve integer syntax. Reserializing 2.0 would silently send 2.
     try {
-      message = JSON.parse(text);
+      JSON.parse(text);
     } catch (error) {
-      throw new Error(`${path} is not valid JSON: ${error.message}`);
+      throw new Error(`${source} is not valid JSON: ${error.message}`);
     }
-    this.send(message);
+    if (this.#socket?.readyState !== WebSocket.OPEN) throw new Error('Not connected');
+    this.#socket.send(text);
+  }
+
+  async sendFile(path) {
+    this.sendJson(await readFile(path, 'utf8'), path);
   }
 
   // Use the type '*' to receive every message.

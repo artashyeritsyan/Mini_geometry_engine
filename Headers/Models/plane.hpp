@@ -30,13 +30,13 @@ public:
     Plane(unsigned int id, const Vector3D& position, Direction direction, double size);
 
     void AddShape(unsigned int shapeId);
-    void RemoveShape(unsigned int shapeId);
+    bool RemoveShape(unsigned int shapeId);
+    void CheckShape(unsigned int id) const;
+    bool ContainsShape(unsigned int id) const;
     const std::set<unsigned int>& GetShapeIds() const;
 
-    void BoundaryCheck(const Vector3D& pos, double diameter = 0) const;
+    void BoundaryCheck(const Vector3D& pos, double radius = 0) const;
     void ValidateLine(const Vector3D& start, const Vector3D& end) const;
-
-    bool IsContain(unsigned int id);
 
 private:
     Vector3D position;

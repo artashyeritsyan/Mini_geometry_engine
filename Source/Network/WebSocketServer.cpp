@@ -12,8 +12,6 @@ namespace asio = boost::asio;
 using json = nlohmann::ordered_json;
 using asio::ip::tcp;
 
-// Only the thread in run() touches sessions_, so no mutex or strand is needed.
-// Other threads reach it through asio::post.
 
 WebSocketServer::WebSocketServer(unsigned short port)
     : acceptor_(ioc_, tcp::endpoint(asio::ip::address_v4::loopback(), port)) {}
@@ -42,35 +40,43 @@ void WebSocketServer::onMessage(std::function<void(ClientId, const json&)> handl
 void WebSocketServer::send(ClientId id, const json& message) {
     auto text = std::make_shared<const std::string>(ToJsonText(message));
     asio::post(ioc_, [this, id, text] {
-        auto it = sessions_.find(id);
-        if (it != sessions_.end()) it->second->send(text);
+        if (session_ && clientId_ == id && id != 0) {
+            session_->send(text);
+        }
     });
 }
 
 void WebSocketServer::broadcast(const json& message) {
     auto text = std::make_shared<const std::string>(ToJsonText(message));
     asio::post(ioc_, [this, text] {
-        for (auto& entry : sessions_) entry.second->send(text);
+        if (clientId_ != 0) {
+            session_->send(text);
+        }
     });
 }
 
 void WebSocketServer::accept() {
     acceptor_.async_accept([this](boost::system::error_code ec, tcp::socket socket) {
-        if (!ec) {
+        // Reserve the only connection while the WebSocket handshake is pending.
+        if (!ec && !session_) {
             const ClientId id = nextId_++;
             Session::Callbacks callbacks;
-            callbacks.onOpen = [this, id](std::shared_ptr<Session> session) {
-                sessions_[id] = std::move(session);
+            callbacks.onOpen = [this, id] {
+                clientId_ = id;
                 onConnect_(id);
             };
             callbacks.onMessage = [this, id](const json& message) {
                 onMessage_(id, message);
             };
             callbacks.onClose = [this, id] {
-                sessions_.erase(id);
-                onDisconnect_(id);
+                session_.reset();
+                if (clientId_ == id) {
+                    clientId_ = 0;
+                    onDisconnect_(id);
+                }
             };
-            std::make_shared<Session>(std::move(socket), std::move(callbacks))->start();
+            session_ = std::make_shared<Session>(std::move(socket), std::move(callbacks));
+            session_->start();
         }
         accept();
     });

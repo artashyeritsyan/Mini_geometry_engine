@@ -18,6 +18,7 @@ struct Command {
     ShapeParams params{};
 };
 
+nlohmann::ordered_json ParseMessage(const std::string& text);
 Command ParseCommand(const nlohmann::ordered_json& json);
 
 std::string DescribeCommand(const Command& command);

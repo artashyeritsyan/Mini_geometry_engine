@@ -1,12 +1,13 @@
 #include "Network/Session.hpp"
 
 #include "Network/JsonText.hpp"
+#include "Parser/CommandParser.hpp"
 
+#include <boost/algorithm/string/predicate.hpp>
 #include <boost/asio/buffer.hpp>
 
 #include <cstddef>
 #include <exception>
-#include <stdexcept>
 #include <utility>
 
 namespace beast = boost::beast;
@@ -14,12 +15,18 @@ namespace websocket = beast::websocket;
 using json = nlohmann::ordered_json;
 
 namespace {
+const char* fileHint = "Use 'file path_to_json' to load a JSON file. Example: file qa/QA04.json";
 
-// Like Boost.JSON's default. Without a limit, a message such as [[[[...]]]] nested
-// millions of levels deep would overflow the stack when it is sent back.
-constexpr int MAX_DEPTH = 32;
+bool IsJsonPath(const std::string& text)
+{
+    if (!boost::algorithm::iends_with(text, ".json")) {
+        return false;
+    }
 
-} // namespace
+    return text.find_first_of(" \t") == std::string::npos ||
+           text.find_first_of("/\\") != std::string::npos;
+}
+}
 
 Session::Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks)
     : ws_(std::move(socket)), callbacks_(std::move(callbacks)) {}
@@ -34,9 +41,10 @@ void Session::start() {
 
     ws_.async_accept([self = shared_from_this()](beast::error_code ec) {
         if (ec) {
+            self->callbacks_.onClose();
             return;
         }
-        self->callbacks_.onOpen(self);
+        self->callbacks_.onOpen();
         self->read();
     });
 }
@@ -60,12 +68,20 @@ void Session::read() {
 void Session::handleMessage(const std::string& text) {
     json message;
     try {
-        message = json::parse(text, [](int depth, json::parse_event_t, json&) {
-            if (depth > MAX_DEPTH) throw std::runtime_error("too deeply nested");
-            return true;
-        });
-    } catch (const std::exception& e) {  // json::exception, or the depth error above
-        sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
+        message = ParseMessage(text);
+    } catch (const std::exception& e) {
+        if (IsJsonPath(text)) {
+            sendError(ErrorCode::InvalidCommand, fileHint);
+        } else {
+            sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
+        }
+        return;
+    }
+
+    const json& input = message.contains("type") && message["type"] == "text" && message.contains("text")
+                      ? message["text"] : message;
+    if (input.is_string() && IsJsonPath(input.get_ref<const std::string&>())) {
+        sendError(ErrorCode::InvalidCommand, fileHint);
         return;
     }
 

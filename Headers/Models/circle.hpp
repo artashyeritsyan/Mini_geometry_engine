@@ -6,19 +6,19 @@
 
 class Circle : public Shape {
 public:
-    Circle(unsigned int id, const Vector3D& center, double diameter);
+    Circle(unsigned int id, const Vector3D& center, double radius);
 
-    double GetDiameter() const;
-    void SetDiameter(double diameter);
+    double GetRadius() const;
+    void SetRadius(double radius);
 
     const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& position);
 
-    static void ValidateDiameter(double diameter);
+    static void ValidateRadius(double radius);
 
 private:
     Vector3D center;
-    double diameter;
+    double radius;
 };
 
 #endif // CIRCLE_HPP

@@ -16,7 +16,7 @@ struct LineParams {
 };
 
 struct CircleParams { 
-    double diameter;
+    double radius;
 };
 
 using ShapeParams = std::variant<std::monostate, PlaneParams, LineParams, CircleParams>;
