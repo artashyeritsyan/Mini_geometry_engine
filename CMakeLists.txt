@@ -31,15 +31,14 @@ if(HVH_ENABLE_GCOV)
     if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         message(FATAL_ERROR "HVH_ENABLE_GCOV requires GCC")
     endif()
-    add_compile_options(--coverage -O0)
+    add_compile_options(--coverage)
     add_link_options(--coverage)
 endif()
 
-# Release by default: no optimization (-O0), but stripped. Use -DCMAKE_BUILD_TYPE=Debug for gdb.
+# Use the default Release flags unless a different build type is requested.
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
 endif()
-set(CMAKE_CXX_FLAGS_RELEASE "-O0")
 
 # Put ./main in the project root
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR})

@@ -2,7 +2,6 @@
 
 #include <exception>
 #include <iostream>
-#include <string>
 
 #include "Actions/AllActions.hpp"
 #include "Exception/exception.hpp"

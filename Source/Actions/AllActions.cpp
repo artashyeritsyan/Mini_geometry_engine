@@ -2,6 +2,7 @@
 
 #include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
+#include "Part.hpp"
 
 #include <variant>
 

@@ -8,8 +8,6 @@ class Point : public Shape {
 public:
     Point(unsigned int id, const Vector3D& position);
 
-    double DistanceTo(const Point& target) const;
-
     const Vector3D& GetPosition() const;
     void SetPosition(const Vector3D& pos);
 

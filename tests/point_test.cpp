@@ -3,6 +3,7 @@
 
 #include "Exception/exception.hpp"
 #include "Models/point.hpp"
+#include "Part.hpp"
 
 TEST(PointTest, ConstructorCheck) {
     Point point(7, Vector3D(3, 4, 5));
@@ -35,34 +36,6 @@ TEST(PointTest, MoveToZeroCheck) {
     EXPECT_NEAR(point.GetPosition().z, 0, EPSILON);
 }
 
-TEST(PointTest, DistanceCheck) {
-    Point a(1, Vector3D(1, 2, 0));
-    Point b(2, Vector3D(4, 6, 0));
-
-    EXPECT_NEAR(a.DistanceTo(b), 5, EPSILON);
-}
-
-TEST(PointTest, DistanceWithZCheck) {
-    Point a(1, Vector3D(0, 0, 0));
-    Point b(2, Vector3D(1, 2, 2));
-
-    EXPECT_NEAR(a.DistanceTo(b), 3, EPSILON);
-}
-
-TEST(PointTest, DistanceCorrectnessCheck) {
-    Point a(1, Vector3D(-3, 2, 5));
-    Point b(2, Vector3D(4, -1, 2));
-
-    EXPECT_NEAR(a.DistanceTo(b), b.DistanceTo(a), EPSILON);
-}
-
-TEST(PointTest, DistanceToItselfCheck) {
-    Point point(1, Vector3D(3, -4, 5));
-
-    EXPECT_NEAR(point.DistanceTo(point), 0, EPSILON);
-}
-
-
 TEST(PointTest, NegativePositionOkCheck) {
     Point point(1, Vector3D(-1, -2, -3));
 
@@ -88,4 +61,30 @@ TEST(PointTest, InvalidPositionExceptionCheck) {
     EXPECT_NEAR(point.GetPosition().x, 1, EPSILON);
     EXPECT_NEAR(point.GetPosition().y, 2, EPSILON);
     EXPECT_NEAR(point.GetPosition().z, 3, EPSILON);
+}
+
+TEST(PointTest, UpdatePointChangesPositionTest) {
+    Part part;
+    part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
+    unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
+
+    EXPECT_EQ(part.UpdatePoint(id, Vector3D(3, 4, 10)), id);
+
+    const Point& point = dynamic_cast<const Point&>(part.GetObject(id));
+    EXPECT_NEAR(point.GetPosition().x, 3, EPSILON);
+    EXPECT_NEAR(point.GetPosition().y, 4, EPSILON);
+    EXPECT_NEAR(point.GetPosition().z, 10, EPSILON);
+}
+
+TEST(PointTest, InvalidUpdateKeepsPositionTest) {
+    Part part;
+    part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
+    unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
+
+    EXPECT_THROW(part.UpdatePoint(id, Vector3D(3, 4, 0)), EngineException);
+
+    const Point& point = dynamic_cast<const Point&>(part.GetObject(id));
+    EXPECT_NEAR(point.GetPosition().x, 1, EPSILON);
+    EXPECT_NEAR(point.GetPosition().y, 2, EPSILON);
+    EXPECT_NEAR(point.GetPosition().z, 10, EPSILON);
 }

@@ -4,10 +4,6 @@ Point::Point(unsigned int id, const Vector3D& position) : Shape(id, ObjectType::
     position.ValidateFinite();
 }
 
-double Point::DistanceTo(const Point& target) const {
-    return (target.position - position).Length();
-}
-
 const Vector3D& Point::GetPosition() const {
     return position;
 }
