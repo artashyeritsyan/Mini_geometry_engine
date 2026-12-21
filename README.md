@@ -51,18 +51,41 @@ Use separate build directories; ASan, Valgrind, and gcov should not be enabled t
 
 ### WebSocket integration tests
 
-From the project root with Node.js 22 or newer, install the client dependencies once
-and run the suite.
+From the project root, use Node.js 22 or newer. Install the locked dependencies
+once with `npm ci`, then run `npm test` after changes.
 
     npm ci --prefix websocket/client
+    npm test --prefix websocket/client
+
+The npm test script configures CMake and runs the same suite as these commands.
+
     cmake -S . -B build
     cmake --build build --target websocket_tests -j$(nproc)
 
-Repeat the last command after changes. Each JSON file under `websocket/client/tests/`
-runs against a fresh local server on a temporary port. No manual server startup is needed.
-For each new file, add its relative path to `websocket/client/expected.json` with
-one result per command in order. Numbers represent single IDs, arrays represent ordered
-IDs from successful Objects removals, and strings represent expected error codes. Missing or mismatched results fail the build.
+Each JSON file under `websocket/client/tests/` runs against a fresh local C++
+server on a temporary port. The Node.js runner sends the commands and checks
+one response per command in order. Add each file's relative path to
+`websocket/client/expected.json`. Numbers represent successful IDs, arrays
+represent ordered batch removal IDs and strings represent expected error codes.
+
+Look for `PASS` or `FAIL` next to each file and a final count of passed scenarios.
+An expected error counts as a pass when its code matches. A response mismatch
+prints the command number, command and difference. Any failed scenario gives
+the test command a nonzero exit status.
+
+### WebSocket integration coverage
+
+Use GCC and gcov to measure the C++ code executed by the WebSocket scenarios.
+
+    cmake -S . -B build-gcov -DHVH_ENABLE_GCOV=ON -DCMAKE_BUILD_TYPE=Debug
+    cmake --build build-gcov --target websocket_coverage -j$(nproc)
+    cat build-gcov/websocket-coverage.txt
+
+The report includes models, Part, actions, parser, controller and networking.
+It excludes JavaScript and the test server entry point. The separate unit
+test target `coverage` writes `build-gcov/coverage.txt` with narrower filters.
+Run the two targets sequentially because each resets the shared gcov counters.
+Both text reports remain available after the runs.
 
 ### Client side run
 
@@ -319,8 +342,8 @@ The commands in file run one by one, by order. There are test files that you can
 
 // TODO: Provide all JSON responses                    DONE
 // RemoveAction made with array with all necessary checks and tests                                              DONE
-// add coverage for integration (also add in readme)
+// add coverage for integration (also add in readme) DONE
 // add unit testing build lines in readme              DONE
 // Mak all integrations together
 // Make responses for users like JSON                  DONE   
-// Change the tests, make them longer, more like integrated tests
+// Change the tests, make them longer, more like integrated tests IN PROGRESS

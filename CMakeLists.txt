@@ -111,3 +111,12 @@ add_custom_target(websocket_tests
     WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}/websocket/client"
     DEPENDS ws_test_server
     USES_TERMINAL VERBATIM)
+
+if(HVH_ENABLE_GCOV)
+    add_custom_target(websocket_coverage
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/coverage.py"
+                --websocket "$<TARGET_FILE:ws_test_server>" ${ALL_SRCS}
+        WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
+        DEPENDS ws_test_server
+        USES_TERMINAL VERBATIM)
+endif()

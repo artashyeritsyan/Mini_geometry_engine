@@ -29,17 +29,28 @@ function run(input, commands) {
     const replies = [];
     const timeout = setTimeout(() => finish(new Error('Timeout')), 5000);
     let finished = false;
+    let shutdown;
     function finish(error) {
       if (finished) return;
       finished = true;
       clearTimeout(timeout);
       socket?.terminate();
+      if (error) {
+        server.kill();
+        reject(error);
+        return;
+      }
+      // Wait for the server to flush gcov counters on normal shutdown.
+      shutdown = setTimeout(() => server.kill('SIGKILL'), 5000);
       server.kill();
-      if (error) reject(error);
-      else resolve(replies);
     }
     server.on('error', finish);
-    server.on('exit', (code, signal) => finish(new Error(`Server exited (${signal ?? code})`)));
+    server.once('exit', (code, signal) => {
+      clearTimeout(shutdown);
+      if (!finished) finish(new Error(`Server exited (${signal ?? code})`));
+      else if (code === 0) resolve(replies);
+      else reject(new Error(`Server shutdown failed (${signal ?? code})`));
+    });
     createInterface({ input: server.stderr }).on('line', line => {
       const match = line.match(/^Server listening on (127\.0\.0\.1:\d+)$/);
       if (!match) return;
@@ -90,9 +101,13 @@ for (const file of files) {
     if (actual.length !== count) throw new Error(`Expected ${count} replies, got ${actual.length}`);
     wanted.forEach((value, i) => {
       const expectedReply = typeof value === 'number' || Array.isArray(value) ? expectedSuccess(commands[i], value) : value;
-      assert.deepStrictEqual(actual[i], expectedReply);
+      try {
+        assert.deepStrictEqual(actual[i], expectedReply);
+      } catch (error) {
+        throw new Error(`Command ${i + 1} ${JSON.stringify(commands[i])}: ${error.message}`);
+      }
     });
-    console.log('PASS', file);
+    console.log('PASS', file, `(commands: ${count})`);
   } catch (error) {
     console.error('FAIL', file, error.message);
     failed++;

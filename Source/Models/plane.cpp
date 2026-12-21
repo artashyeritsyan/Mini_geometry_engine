@@ -46,7 +46,7 @@ void Plane::BoundaryCheck(const Vector3D& pos, double radius) const
     }
 
     if (d.Dot(axes.normal) != 0.0) {
-        throw EngineException(ErrorCode::OutsideActivePlane, "Position does not lie on the active plane");
+        throw EngineException(ErrorCode::OutsideActivePlane, "Position must lie on the active plane");
     }
 
     const double u = d.Dot(axes.right);

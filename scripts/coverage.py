@@ -1,18 +1,23 @@
-"""Run from the gcov build directory through the coverage target."""
+"""Run from the gcov build directory through the coverage or websocket_coverage target."""
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
+websocket = sys.argv[1] == "--websocket"
+sources = sys.argv[3:] if websocket else sys.argv[2:]
+report_path = Path("websocket-coverage.txt" if websocket else "coverage.txt")
 
 
 def excluded(path):
+    if websocket:
+        return False
     return path.parts[1] in {"Actions", "Network", "Parser"} or path.stem == "Controller"
 
 
 notes = []
-for source in sys.argv[2:]:
+for source in sources:
     path = Path(source).relative_to(root)
     target = "run_tests" if path.parts[0] == "tests" else "hvh_core"
     note = Path("CMakeFiles") / (target + ".dir") / (str(path) + ".gcno")
@@ -20,7 +25,13 @@ for source in sys.argv[2:]:
     if not excluded(path):
         notes.append(note)
 
-subprocess.run([sys.argv[1], "--output-on-failure"], check=True)
+report_path.unlink(missing_ok=True)
+if websocket:
+    subprocess.run(["node", "run-tests.js", sys.argv[2]], cwd=root / "websocket/client", check=True)
+    if not all(note.with_suffix(".gcda").exists() for note in notes):
+        sys.exit("Missing WebSocket server gcov data")
+else:
+    subprocess.run([sys.argv[1], "--output-on-failure"], check=True)
 
 # Inline functions can appear in multiple translation units. Count each line once.
 lines = {}
@@ -56,5 +67,5 @@ for path, hits in sorted(lines.items()):
     total += len(hits)
 report.append(row("Total", covered, total))
 summary = "\n".join(report) + "\n"
-Path("coverage.txt").write_text(summary)
+report_path.write_text(summary)
 print(summary)
