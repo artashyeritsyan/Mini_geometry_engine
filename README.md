@@ -61,8 +61,8 @@ and run the suite.
 Repeat the last command after changes. Each JSON file under `websocket/client/tests/`
 runs against a fresh local server on a temporary port. No manual server startup is needed.
 For each new file, add its relative path to `websocket/client/expected.json` with
-one result per command in order. Numbers represent successful object IDs and
-strings represent expected error codes. Missing or mismatched results fail the build.
+one result per command in order. Numbers represent single IDs, arrays represent ordered
+IDs from successful Objects removals, and strings represent expected error codes. Missing or mismatched results fail the build.
 
 ### Client side run
 
@@ -133,17 +133,28 @@ Circle radius and line lengths measured in the plane must be at least *EPSILON* 
 
 **Add action Examples`**
 ``` JSON
-        Add a plane:
-            [0, 0, [0, 0, 0], 100, 0]
+    Add a plane:
+        [0, 0, [0, 0, 0], 100, 0]
+    Response:     
+    {"status": "ok", "id": 1, "action": "add", "type": "plane", "position": [0, 0, 0], "size": 100, "direction": "front"}
+    
+    
+    Add a point:
+        [0, 1, [1, 2, 0]]
+    Response:     
+    {"status": "ok", "id": 2, "action": "add", "type": "point", "position": [1, 2, 0]}      
 
-        Add a point:
-            [0, 1, [1, 2, 0]]
 
-        Add a line:
-            [0, 2, [0, 0, 0], [3, 4, 0]]
+    Add a line:
+        [0, 2, [0, 0, 0], [3, 4, 0]]
+    Response:     
+    {"status": "ok", "id": 3, "action": "add", "type": "line", "position": [0, 0, 0], "end": [3, 4, 0]}      
 
-        Add a circle:
-            [0, 3, [1, 1, 0], 4]
+    
+    Add a circle:
+        [0, 3, [1, 1, 0], 4]
+    Response:
+    {"status": "ok", "id": 4, "action": "add", "type": "circle", "position": [1, 1, 0], "radius": 4}    
 ```
 
 
@@ -164,62 +175,106 @@ The structure of the Update action is the same as for Add action, but it have ad
 **Update action examples`**
 ``` JSON
     Update a point:
-            [1, 1, 2, [3, 4, 0]]
+        [1, 1, 2, [3, 4, 0]]
+    Response:
+    {"status":"ok","id":2,"action":"update","type":"point","position":[3,4,0]}
+    
+    
+    Update a line:
+        [1, 2, 3, [6, 8, 0], [15, 6, 0]]
+    Response:
+    {"status":"ok","id":3,"action":"update","type":"line","position":[6,8,0],"end":[15,6,0]}
 
-        Update a line:
-            [1, 2, 3, [6, 8, 0], [15, 6, 0]]
 
-        Update a circle:
-            [1, 3, 4, [5, 5, 0], 10]
+    Update a circle:
+        [1, 3, 4, [5, 5, 0], 10]
+    Response:
+    {"status":"ok","id":4,"action":"update","type":"circle","position":[5,5,0],"radius":10}
 ```
 
 ## Remove Action
 
-Use action 2 with the object ID.
-- Remove a shape only while its own plane is active.
-- Remove a plane only when no plane is active. Send `[3]` first if any plane is active, even a different one.
-- Removing a plane also removes all its shapes.
-
-
-*Query style*
-
-    [2, id]
+Send `[2, id]` to remove one object or `[2, [id1, id2, ...]]` to remove a multiple objects.
+The command returns one response. In case if there are only one ID in command (without array)  `[2, 5]` or one ID in array   `[2, [5]]` for array of objects .
 
 Remove action examples`
+```json
+Remove 1 Object:
+    [2, 5]
 
-    [2, 3]
-    [2, 15]
+Response:
+    {"status":"ok","action":"remove","id":5}
+```
+
+For `[2, [4, 2, 3]]`, the response lists only the requested IDs in input order.
+
+```json
+Remove multiple Objects:    
+    [2, [4, 2, 3]]  
+
+Response:
+    {"status":"ok","action":"remove","ids":[4,2,3]}
+```
+
+- Removing a plane also deletes all its shapes. 
+- If any check fails, all objects, plane memberships and the active
+plane stay unchanged.
+    *   *For example, if points 2 and 3 exist on the active plane and ID 999 is missing, `[2, [2, 3, 999]]` fails and a subsequent
+`[2, [2, 3]]` can still remove both points.*
+
+If ID 1 is a **plane** and IDs 2 and 3 are **shapes**, the server returns this error.
+
+```json
+{
+  "status": "error",
+  "code": "WrongObjectType",
+  "reason": "Cannot remove planes and shapes together",
+  "command": [2, [1, 2, 3]]
+}
+```
 
 
-## Deactivate Plane Action
+
+## Deactivate plane Action
 
 *Deactivates the current active plane*
 - *Only **Planes** can be deactivated*
 
  Deactivate action examples`
 
+```json    
+Deactivate:   
     [3]
-   
+    
+Response:
+    {"status":"ok","id":1,"action":"deactivate"}
+```
 
-## Activate Plane Action
+
+## Activatate plane Action
 
 *Choose the Id of the Plane you want to make an **Active***
 - *You cant activate another plane without **Deactivating** the current plane* 
 
 *Query style*
 
-    [4, id]
+```json      
+Activate:
+    [4, 1]
 
+Response:
+    {"status":"ok","id":1,"action":"activate"}
+```
 
 ### Using JSON file
 
 *You can put the commands in a list inside a .json file:*
 
 ``` JSON    
-[
-    [0, 0, [0, 0, 0], 100, 0],   // Plane
-    [0, 3, [1, 1, 0], 4]         // Circle
-]
+    [
+        [0, 0, [0, 0, 0], 100, 0],   // Plane
+        [0, 3, [1, 1, 0], 4]         // Circle
+    ]
 ```
 
 User response example`
@@ -248,7 +303,7 @@ User response example`
 
 *Start the client using json file:*
 
-        node client.js example.json
+        node client.js
 
    *Or use a command* "file filename.json" *to give a json file while the program is working:*
 
@@ -262,26 +317,8 @@ The commands in file run one by one, by order. There are test files that you can
 
 
 
-### WebSocket responses
-
-The client prints one JSON object per message. Each successful command returns
-`status`, `id` and `action`. Add and update also return `type`, `position` and
-any shape parameters. Line positions are start points. The second endpoint is `end`.
-
-```json
-{"status":"ok","id":1,"action":"add","type":"plane","position":[0,0,0],"size":10,"direction":"front"}
-{"status":"ok","id":2,"action":"add","type":"circle","position":[1,2,0],"radius":2}
-{"status":"ok","id":2,"action":"update","type":"circle","position":[0,0,0],"radius":3}
-{"status":"ok","id":2,"action":"remove"}
-```
-
-Command errors include `status` set to `error`, a machine-readable `code`, a
-human-readable `reason` and the original `command` when available.
-
-
-
 // TODO: Provide all JSON responses                    DONE
-// RemoveAction made with array with all necessary checks and tests
+// RemoveAction made with array with all necessary checks and tests                                              DONE
 // add coverage for integration (also add in readme)
 // add unit testing build lines in readme              DONE
 // Mak all integrations together

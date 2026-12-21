@@ -6,6 +6,7 @@
 #include "Models/shapeParams.hpp"
 
 #include <memory>
+#include <vector>
 
 struct Command;
 
@@ -90,11 +91,11 @@ private:
 
 class RemoveAction : public Action {
 public:
-    RemoveAction(Part& part, unsigned int id) : Action(part), id(id) {}
+    RemoveAction(Part& part, const std::vector<unsigned int>& ids) : Action(part), ids(ids) {}
     unsigned int Execute() override;
 
 private:
-    unsigned int id;
+    std::vector<unsigned int> ids;
 };
 
 class Deactivate : public Action {

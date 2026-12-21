@@ -26,8 +26,8 @@ void Plane::AddShape(unsigned int shapeId) {
     shapeIds.insert(shapeId);
 }
 
-bool Plane::RemoveShape(unsigned int shapeId) {
-    return shapeIds.erase(shapeId) != 0;
+void Plane::RemoveShape(unsigned int shapeId) {
+    shapeIds.erase(shapeId);
 }
 
 const std::set<unsigned int>& Plane::GetShapeIds() const {

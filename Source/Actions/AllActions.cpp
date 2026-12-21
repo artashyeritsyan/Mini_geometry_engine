@@ -44,10 +44,7 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
     }
 
     case ActionType::Remove:
-        if (command.ids.size() > 1) {
-            throw EngineException(ErrorCode::UnsupportedAction, "Batch removal is not implemented yet");
-        }
-        return std::make_unique<RemoveAction>(part, command.id);
+        return std::make_unique<RemoveAction>(part, command.ids);
 
     case ActionType::Deactivate:
         return std::make_unique<Deactivate>(part);
@@ -81,8 +78,8 @@ unsigned int AddCircle::Execute()
 
 unsigned int RemoveAction::Execute()
 {
-    part.Remove(id);
-    return id;
+    part.Remove(ids);
+    return ids.front();
 }
 
 unsigned int UpdatePoint::Execute()

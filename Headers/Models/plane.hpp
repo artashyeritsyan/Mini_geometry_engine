@@ -30,7 +30,7 @@ public:
     Plane(unsigned int id, const Vector3D& position, Direction direction, double size);
 
     void AddShape(unsigned int shapeId);
-    bool RemoveShape(unsigned int shapeId);
+    void RemoveShape(unsigned int shapeId);
     void CheckShape(unsigned int id) const;
     bool ContainsShape(unsigned int id) const;
     const std::set<unsigned int>& GetShapeIds() const;

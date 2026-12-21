@@ -59,5 +59,14 @@
   "point/negRemoveTwice.json": [1,2,2,"ObjectNotFound"],
   "point/negWrongAxis.json": [1,1,2,"OutsideActivePlane"],
   "point/reactivate.json": [1,2,1,1,2],
-  "point/rightPlane.json": [1,2]
+  "point/rightPlane.json": [1,2],
+  "remove/missing.json": [1,2,3,"ObjectNotFound",[2,3]],
+  "remove/duplicate.json": [1,2,3,"InvalidId",[3,2]],
+  "remove/mixed.json": [1,2,3,"WrongObjectType","WrongObjectType",[2,3],1,1],
+  "remove/single.json": [1,2,3,3,2,1,1,"ObjectNotFound"],
+  "remove/shapeTypes.json": [1,2,3,4,5,[5,2,4],"ObjectNotFound","ObjectNotFound","ObjectNotFound",3],
+  "remove/ownership.json": [1,2,3,1,4,5,6,"OutsideActivePlane","OutsideActivePlane",[6,5],4,1,[2,3]],
+  "remove/noActivePlane.json": [1,2,3,1,"NoActivePlane",1,[2,3]],
+  "remove/planes.json": [1,2,3,1,4,5,6,"HaveAnActivePlane",4,"ObjectNotFound","InvalidId",1,2,1,4,5,4,[4,1],"ObjectNotFound","ObjectNotFound","ObjectNotFound","ObjectNotFound","ObjectNotFound","ObjectNotFound"],
+  "remove/invalidSyntax.json": [1,2,3,"InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand","InvalidCommand",[2,3]]
 }

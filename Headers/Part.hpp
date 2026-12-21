@@ -7,6 +7,7 @@
 
 #include <map>
 #include <memory>
+#include <vector>
 
 class Part {
 public:
@@ -24,6 +25,7 @@ public:
     unsigned int ActivatePlane(unsigned int id);
 
     void Remove(unsigned int id);
+    void Remove(const std::vector<unsigned int>& ids);
 
     const Object& GetObject(unsigned int id) const;
     ObjectType GetType(unsigned int id) const;

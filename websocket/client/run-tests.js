@@ -6,6 +6,7 @@ import WebSocket from 'ws';
 
 function expectedSuccess(command, id) {
   const [action, object] = command;
+  if (Array.isArray(id)) return { status: 'ok', action: 'remove', ids: id };
   const reply = { status: 'ok', id, action: ['add', 'update', 'remove', 'deactivate', 'activate'][action] };
   if (action !== 0 && action !== 1) return reply;
 
@@ -21,7 +22,7 @@ function expectedSuccess(command, id) {
   return reply;
 }
 
-function run(input) {
+function run(input, commands) {
   return new Promise((resolve, reject) => {
     const server = spawn(process.argv[2], [], { stdio: ['ignore', 'ignore', 'pipe'] });
     let socket;
@@ -53,9 +54,14 @@ function run(input) {
             socket.send('{"type":"ping"}');
           } else if (reply.status === 'pong') {
             finish();
-          } else if (reply.status === 'ok' && Number.isInteger(reply.id)) {
+          } else if (reply.status === 'ok') {
             replies.push(reply);
           } else if (reply.status === 'error' && reply.code) {
+            const command = commands[replies.length];
+            if (command?.[0] === 2) {
+              assert.deepStrictEqual(reply.command, command);
+              assert.ok(typeof reply.reason === 'string' && reply.reason.length > 0);
+            }
             replies.push(reply.code);
           } else {
             throw new Error('Unexpected response ' + data);
@@ -80,10 +86,10 @@ for (const file of files) {
     const count = commands.length;
     const wanted = expected[file];
     if (wanted?.length !== count) throw new Error(`Provide ${count} results in expected.json`);
-    const actual = await run(input);
+    const actual = await run(input, commands);
     if (actual.length !== count) throw new Error(`Expected ${count} replies, got ${actual.length}`);
     wanted.forEach((value, i) => {
-      const expectedReply = typeof value === 'number' ? expectedSuccess(commands[i], value) : value;
+      const expectedReply = typeof value === 'number' || Array.isArray(value) ? expectedSuccess(commands[i], value) : value;
       assert.deepStrictEqual(actual[i], expectedReply);
     });
     console.log('PASS', file);

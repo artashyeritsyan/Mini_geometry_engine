@@ -1,6 +1,7 @@
 #include "Part.hpp"
 
 #include <exception>
+#include <set>
 #include <string>
 #include <utility>
 
@@ -143,27 +144,68 @@ unsigned int Part::ActivatePlane(unsigned int id)
 
 void Part::Remove(unsigned int id)
 {
-    auto it = objects.find(id);
+    Remove(std::vector<unsigned int>{id});
+}
 
-    if (it == objects.end()) {
-        throw EngineException(ErrorCode::ObjectNotFound, "Object " + std::to_string(id) + " does not exist");
+void Part::Remove(const std::vector<unsigned int>& ids)
+{
+    if (ids.empty()) {
+        throw EngineException(ErrorCode::InvalidCommand, "Remove requires at least one ID");
     }
 
-    if (auto* plane = dynamic_cast<Plane*>(it->second.get())) {
+    std::set<unsigned int> uniqueIds;
+
+    for (unsigned int id : ids) {
+        if (!uniqueIds.insert(id).second) {
+            throw EngineException(ErrorCode::InvalidId, "Duplicate object ID " + std::to_string(id));
+        }
+    }
+
+    bool hasPlanes = false;
+    bool hasShapes = false;
+    for (unsigned int id : ids) {
+        if (GetType(id) == ObjectType::Plane) {
+            hasPlanes = true;
+        }
+        else {
+            hasShapes = true;
+        }
+    }
+
+    if (hasPlanes && hasShapes) {
+        throw EngineException(ErrorCode::WrongObjectType, "Cannot remove planes and shapes together");
+    }
+
+    if (hasPlanes) {
         if (activePlaneId != 0) {
             throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate the current plane before removing a plane");
         }
 
-        for (unsigned int shapeId : plane->GetShapeIds()) {
-            if (shapeId != id) {
-                objects.erase(shapeId);
-            }
+        std::vector<unsigned int> children;
+        for (unsigned int id : ids) {
+            const auto& shapeIds = GetPlane(id).GetShapeIds();
+            children.insert(children.end(), shapeIds.begin(), shapeIds.end());
+        }
+        for (unsigned int shapeId : children) {
+            objects.erase(shapeId);
         }
     }
-    else if (!GetPlane().RemoveShape(id)) {
-        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+    else {
+        Plane& plane = GetPlane();
+        for (unsigned int id : ids) {
+            if (!plane.ContainsShape(id)) {
+                throw EngineException(ErrorCode::OutsideActivePlane,
+                    "Object " + std::to_string(id) + " is not in the active plane");
+            }
+        }
+        for (unsigned int id : ids) {
+            plane.RemoveShape(id);
+        }
     }
-    objects.erase(it);
+
+    for (unsigned int id : ids) {
+        objects.erase(id);
+    }
 }
 
 Object* Part::GetObjectPtr(unsigned int id) const
