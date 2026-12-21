@@ -233,3 +233,13 @@ The commands in file run one by one, by order. There are test files that you can
 
 
 
+// TODO: Provide all JSON responses
+// RemoveAction made with array with all necessary checks and tests
+// add coverage for integration (also add in readme)
+// add unit testing build lines in readme
+// Mak all integrations together
+// Make responses for users like JSON
+// Change the tests, make them longer, more like integrated tests
+
+
+

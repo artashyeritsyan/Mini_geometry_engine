@@ -25,20 +25,19 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
         }
 
     case ActionType::Update: {
-        const unsigned int id = command.id;
 
         switch (command.object) {
             case ObjectType::Plane:
                 throw EngineException(ErrorCode::UnsupportedAction, "Planes cannot be updated");
 
             case ObjectType::Point:
-                return std::make_unique<UpdatePoint>(part, command.position, id);
+                return std::make_unique<UpdatePoint>(part, command.position, command.id);
 
             case ObjectType::Line:
-                return std::make_unique<UpdateLine>(part, command.position, std::get<LineParams>(command.params), id);
+                return std::make_unique<UpdateLine>(part, command.position, std::get<LineParams>(command.params), command.id);
 
             case ObjectType::Circle:
-                return std::make_unique<UpdateCircle>(part, command.position, std::get<CircleParams>(command.params), id);
+                return std::make_unique<UpdateCircle>(part, command.position, std::get<CircleParams>(command.params), command.id);
         }
 
         break;
