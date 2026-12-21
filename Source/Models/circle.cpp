@@ -23,9 +23,9 @@ double Circle::GetRadius() const {
     return radius;
 }
 
-void Circle::SetRadius(double new_radius) {
-    ValidateRadius(new_radius);
-    radius = new_radius;
+void Circle::SetRadius(double newRadius) {
+    ValidateRadius(newRadius);
+    radius = newRadius;
 }
 
 const Vector3D& Circle::GetPosition() const {

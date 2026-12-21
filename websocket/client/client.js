@@ -16,12 +16,22 @@ client.on('*', (message) => {
   }
 });
 
-await client.connect(process.env.WS_URL ?? 'ws://127.0.0.1:8080');
-client.send({ type: 'ping' });
+try {
+  await client.connect(process.env.WS_URL ?? 'ws://127.0.0.1:8080');
+} catch (error) {
+  console.error('Cannot connect to the server:', error.message);
+  process.exit(1);
+}
 
-// Files given on the command line are sent right away: node client.js example.json
-for (const path of process.argv.slice(2)) {
-  await client.sendFile(path);
+try {
+  client.send({ type: 'ping' });
+  for (const path of process.argv.slice(2)) {
+    await client.sendFile(path);
+  }
+} catch (error) {
+  console.error('Not sent:', error.message);
+  client.close();
+  process.exit(1);
 }
 
 console.log(`Type a line and press Enter to send it. Ctrl+D quits.

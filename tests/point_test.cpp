@@ -22,7 +22,7 @@ TEST(PointTest, SetPositionCheck) {
     EXPECT_NEAR(point.GetPosition().x, 4, EPSILON);
     EXPECT_NEAR(point.GetPosition().y, 5, EPSILON);
     EXPECT_NEAR(point.GetPosition().z, 6, EPSILON);
-    EXPECT_EQ(point.GetId(), 1u);
+    EXPECT_EQ(point.GetId(), 1);
 }
 
 TEST(PointTest, MoveToZeroCheck) {

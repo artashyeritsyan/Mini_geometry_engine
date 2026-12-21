@@ -113,7 +113,6 @@ unsigned int Part::UpdateCircle(unsigned int id, const Vector3D& position, doubl
     const Plane& plane = GetPlane();
 
     plane.CheckShape(id);
-    Circle::ValidateRadius(radius);
     plane.BoundaryCheck(position, radius);
     circle->SetRadius(radius);
     circle->SetPosition(position);
@@ -136,7 +135,9 @@ unsigned int Part::ActivatePlane(unsigned int id)
     if (activePlaneId != 0) {
         throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate current plane to Activate another one");
     }
-    activePlaneId = GetPlane(id).GetId();
+    GetPlane(id);
+    activePlaneId = id;
+
     return id;
 }
 

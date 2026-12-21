@@ -41,7 +41,7 @@ public:
 private:
     Vector3D position;
     Direction direction;
-    double size = 100;
+    double size;
 
     std::set<unsigned int> shapeIds;
 };

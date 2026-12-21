@@ -4,7 +4,10 @@
 #include "Network/Session.hpp"
 
 #include <boost/asio/post.hpp>
+#include <boost/asio/signal_set.hpp>
 
+#include <csignal>
+#include <iostream>
 #include <string>
 #include <utility>
 
@@ -19,7 +22,13 @@ WebSocketServer::WebSocketServer(unsigned short port)
 WebSocketServer::~WebSocketServer() = default;
 
 void WebSocketServer::run() {
+    asio::signal_set signals(ioc_, SIGINT, SIGTERM);
+    signals.async_wait([this](boost::system::error_code ec, int) {
+        if (!ec) stop();
+    });
+
     accept();
+    std::clog << "Server listening on " << acceptor_.local_endpoint() << std::endl;
     ioc_.run();
 }
 

@@ -1,9 +1,8 @@
 #include "Controller.hpp"
 
-#include <csignal>
 #include <exception>
+#include <iostream>
 #include <string>
-#include <thread>
 
 #include "Actions/AllActions.hpp"
 #include "Exception/exception.hpp"
@@ -24,19 +23,7 @@ Controller::Controller(unsigned short port) : server(port)
 
 void Controller::RunProgram()
 {
-    sigset_t signals;
-    sigemptyset(&signals);
-    sigaddset(&signals, SIGINT);
-    sigaddset(&signals, SIGTERM);
-    pthread_sigmask(SIG_BLOCK, &signals, nullptr);
-
-    std::thread network([this] { server.run(); });
-
-    int signal = 0;
-    sigwait(&signals, &signal);
-
-    server.stop();
-    network.join();
+    server.run();
 }
 
 void Controller::HandleMessage(ClientId client, const json& message)
@@ -62,14 +49,17 @@ void Controller::HandleMessage(ClientId client, const json& message)
         server.send(client, {{"type", "echo"}, {"text", text}});
     }
     else {
+        const char* reason = "expected a command array, or a text or ping message";
+        std::cerr << "Client " << client << " error [InvalidCommand]: " << reason << '\n';
         server.send(client, {{"type", "error"}, {"code", ErrorCodeName(ErrorCode::InvalidCommand)},
-                             {"reason", "expected a command array, or a text or ping message"}});
+                             {"reason", reason}});
     }
 }
 
 void Controller::HandleCommand(ClientId client, const json& message)
 {
     auto sendError = [&](ErrorCode code, const char* reason) {
+        std::cerr << "Client " << client << " error [" << ErrorCodeName(code) << "]: " << reason << '\n';
         server.send(client, {{"type", "error"}, {"code", ErrorCodeName(code)},
                              {"reason", reason}, {"command", message}});
     };

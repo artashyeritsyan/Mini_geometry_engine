@@ -54,7 +54,7 @@ TEST(LineTest, VerticalLineCheck) {
 TEST(LineTest, SwapPositionCheck) {
     Line line(1, Vector3D(0, 0, 0), Vector3D(3, 4, 0));
 
-    line.SetPositions(Vector3D(3, 4, 0), Vector3D(0, 0, 0));
+    line.SetPositions(line.GetEndPos(), line.GetStartPos());
 
     EXPECT_NEAR(line.Length(), 5, EPSILON);
     EXPECT_NEAR(line.Direction().x, -3, EPSILON);

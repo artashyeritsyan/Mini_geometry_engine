@@ -8,12 +8,6 @@
 
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 {
-    const bool needsId = command.action == ActionType::Update ||
-                         command.action == ActionType::Remove ||
-                         command.action == ActionType::Activate;
-    if (needsId && command.id == 0) {
-        throw EngineException(ErrorCode::InvalidId, "Id cannot be 0");
-    }
 
     switch (command.action) {
     case ActionType::Add:

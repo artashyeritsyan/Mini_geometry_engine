@@ -19,11 +19,13 @@ Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos)
     ValidateEndpoints(start, end);
 }
 
-void Line::SetPositions(Vector3D startPos, Vector3D endPos)
+void Line::SetPositions(const Vector3D& startPos, const Vector3D& endPos)
 {
     ValidateEndpoints(startPos, endPos);
+    // endPos can refer to start when the caller swaps the endpoints.
+    const Vector3D newEnd = endPos;
     start = startPos;
-    end = endPos;
+    end = newEnd;
 }
 
 double Line::Length() const {

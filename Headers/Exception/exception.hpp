@@ -4,7 +4,6 @@
 #include <stdexcept>
 #include <string>
 
-/// TODO: change the current error types
 enum class ErrorCode {
     InvalidCommand,
     InvalidId,
@@ -17,7 +16,7 @@ enum class ErrorCode {
     UnsupportedAction,
     HaveAnActivePlane,
     InternalError
-};  /// TODO: Add more ErrorCodes for each type of error, to make it understandable for user (rename to ErrorMessages)
+};
 
 inline const char* ErrorCodeName(ErrorCode code)
 {
