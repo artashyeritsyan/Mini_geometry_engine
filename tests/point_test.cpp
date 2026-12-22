@@ -65,6 +65,7 @@ TEST(PointTest, InvalidPositionExceptionCheck) {
 
 TEST(PointTest, UpdatePointChangesPositionTest) {
     Part part;
+
     part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
     unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
 
@@ -78,6 +79,7 @@ TEST(PointTest, UpdatePointChangesPositionTest) {
 
 TEST(PointTest, InvalidUpdateKeepsPositionTest) {
     Part part;
+    
     part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
     unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
 
