@@ -107,6 +107,7 @@ TEST(CircleTest, UpdateCircleChangesCenterAndRadius) {
     EXPECT_EQ(part.UpdateCircle(id, Vector3D(4, 5, 0), 6), id);
 
     const Circle& circle = dynamic_cast<const Circle&>(part.GetObject(id));
+    
     EXPECT_NEAR(circle.GetPosition().x, 4, EPSILON);
     EXPECT_NEAR(circle.GetPosition().y, 5, EPSILON);
     EXPECT_NEAR(circle.GetPosition().z, 0, EPSILON);

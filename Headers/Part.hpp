@@ -1,13 +1,13 @@
 #ifndef PART_HPP
 #define PART_HPP
 
-#include "Models/object.hpp"
-#include "Models/plane.hpp"
-#include "Models/shape.hpp"
-
 #include <map>
 #include <memory>
 #include <vector>
+
+#include "Models/object.hpp"
+#include "Models/plane.hpp"
+#include "Models/shape.hpp"
 
 class Part {
 public:
