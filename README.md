@@ -336,14 +336,4 @@ User response example`
 
 The commands in file run one by one, by order. There are test files that you can try in folders: plane, point, line, circle in following path` 
 
-> websocket/client/tests/  
-
-
-
-// TODO: Provide all JSON responses                    DONE
-// RemoveAction made with array with all necessary checks and tests                                              DONE
-// add coverage for integration (also add in readme) DONE
-// add unit testing build lines in readme              DONE
-// Mak all integrations together
-// Make responses for users like JSON                  DONE   
-// Change the tests, make them longer, more like integrated tests IN PROGRESS
+> websocket/client/tests/ 
