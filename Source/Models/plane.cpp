@@ -44,8 +44,8 @@ void Plane::BoundaryCheck(const Vector3D& pos, double radius) const
     if (!std::isfinite(radius) || radius < 0) {
         throw EngineException(ErrorCode::InvalidGeometry, "Boundary radius must be finite and nonnegative");
     }
-
-    if (d.Dot(axes.normal) != 0.0) {
+    
+    if (std::abs(d.Dot(axes.normal)) <= EPSILON) {
         throw EngineException(ErrorCode::OutsideActivePlane, "Position must lie on the active plane");
     }
 

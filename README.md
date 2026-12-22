@@ -4,8 +4,11 @@
 
 ### Building the project
 
-    cmake -B build
-    cmake --build build -j$(nproc)
+Run these commands from the repository root, where `CMakeLists.txt` lives.
+
+    cmake -S . -B build
+    cmake --build build --parallel
+
 
 ### Memory checking
 
@@ -75,8 +78,7 @@ Use GCC and gcov to measure the C++ code executed by the WebSocket scenarios.
     cat build-gcov/websocket-coverage.txt
 
 The report includes models, Part, actions, parser, controller and networking.
-It excludes JavaScript and the test server entry point. The separate unit
-test target `coverage` writes `build-gcov/coverage.txt` with narrower filters.
+It excludes JavaScript and the test server entry point. The separate unit test target `coverage` writes `build-gcov/coverage.txt` with narrower filters. 
 Run the two targets sequentially because each resets the shared gcov counters.
 Both text reports remain available after the runs.
 
@@ -141,9 +143,8 @@ The server accepts one client at a time. Disconnect the current client before co
           5  Bottom - { { 1, 0, 0 }, { 0, 0, 1 }, {  0,-1,  0 } }
 
 
-Creating a plane requires **no active** plane. The new plane becomes *active* immediately.
-Its position is the center of a square with side length *1 < size <= 10000*.
-Circle radius and line lengths measured in the plane must be at least *EPSILON* (1e-9).
+- Creating a plane requires **no active** plane. The new plane becomes *active* immediately. 
+- Its position is the center of a square with side length *1 < size <= 10000*.
 
 *To create another plane, deactivate the current one first with **Deactivate command** *.
 
@@ -233,6 +234,7 @@ Response:
 ```
 
 - Removing a plane also deletes all its shapes. 
+- To *Remove* an any *Plane* you need to be in *Deactivated* mode. So you cant remove a plane if there are *active* plane
 - If any check fails, all objects, plane memberships and the active
 plane stay unchanged.
     *   *For example, if points 2 and 3 exist on the active plane and ID 999 is missing, `[2, [2, 3, 999]]` fails and a subsequent

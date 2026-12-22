@@ -7,7 +7,6 @@ and either side can send at any time.
 ## Server
 
 Install nlohmann/json (`sudo apt install nlohmann-json3-dev`), then run once, to install Boost.Beast into `third_party/boost`
-(Ubuntu's packaged Boost is too old):
 
 ```sh
 ./scripts/install_boost.sh
