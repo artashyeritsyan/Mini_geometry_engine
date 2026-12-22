@@ -86,9 +86,10 @@ if(GTest_FOUND AND TEST_SRCS)
     add_executable(run_tests ${TEST_SRCS})
     set_target_properties(run_tests PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
     target_link_libraries(run_tests PRIVATE hvh_core GTest::gtest_main)
+    include(GoogleTest)
+    gtest_discover_tests(run_tests)
+
     if(HVH_ENABLE_GCOV)
-        include(GoogleTest)
-        gtest_discover_tests(run_tests)
         find_package(Python3 3.8 REQUIRED COMPONENTS Interpreter)
         add_custom_target(coverage
             COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/scripts/coverage.py"
@@ -96,8 +97,6 @@ if(GTest_FOUND AND TEST_SRCS)
             DEPENDS run_tests
             WORKING_DIRECTORY "${CMAKE_BINARY_DIR}"
             USES_TERMINAL VERBATIM)
-    else()
-        add_test(NAME all_tests COMMAND run_tests)
     endif()
 endif()
 

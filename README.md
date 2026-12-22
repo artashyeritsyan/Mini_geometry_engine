@@ -62,16 +62,9 @@ The npm test script configures CMake and runs the same suite as these commands.
     cmake -S . -B build
     cmake --build build --target websocket_tests -j$(nproc)
 
-Each JSON file under `websocket/client/tests/` runs against a fresh local C++
-server on a temporary port. The Node.js runner sends the commands and checks
-one response per command in order. Add each file's relative path to
-`websocket/client/expected.json`. Numbers represent successful IDs, arrays
-represent ordered batch removal IDs and strings represent expected error codes.
+Each JSON file under `websocket/client/tests/` runs against a fresh local C++ server on a temporary port. The Node.js runner sends the commands and checks one response per command in order. Add each file's relative path to `websocket/client/expected.json`. Numbers represent successful IDs, arrays represent ordered batch removal IDs and strings represent expected error codes.
 
-Look for `PASS` or `FAIL` next to each file and a final count of passed scenarios.
-An expected error counts as a pass when its code matches. A response mismatch
-prints the command number, command and difference. Any failed scenario gives
-the test command a nonzero exit status.
+Look for `PASS` or `FAIL` next to each file and a final count of passed scenarios. 
 
 ### WebSocket integration coverage
 
@@ -264,7 +257,6 @@ If ID 1 is a **plane** and IDs 2 and 3 are **shapes**, the server returns this e
 - *Only **Planes** can be deactivated*
 
  Deactivate action examples`
-
 ```json    
 Deactivate:   
     [3]
