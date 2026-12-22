@@ -6,13 +6,15 @@
 #include "Models/shapeParams.hpp"
 
 #include <memory>
+#include <vector>
 
 struct Command;
 
 
 class AddPlane : public Action {
 public:
-    AddPlane(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
+    AddPlane(Part& part, const Vector3D& position, const PlaneParams& parameters)
+        : Action(part), position(position), parameters(parameters) {}
     unsigned int Execute() override;
 
 private:
@@ -22,7 +24,8 @@ private:
 
 class AddPoint : public Action {
 public:
-    AddPoint(Part& part, const ActionArgs& args) : Action(part), position(args.position) {}
+    AddPoint(Part& part, const Vector3D& position)
+        : Action(part), position(position) {}
     unsigned int Execute() override;
 
 private:
@@ -31,16 +34,18 @@ private:
 
 class AddLine : public Action {
 public:
-    AddLine(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
+    AddLine(Part& part, const Vector3D& position, const LineParams& parameters)
+        : Action(part), position(position), parameters(parameters) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
-    LineParams parameters;  
+    LineParams parameters;
 };
 
 class AddCircle : public Action {
 public:
-    AddCircle(Part& part, const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)) {}
+    AddCircle(Part& part, const Vector3D& position, const CircleParams& parameters)
+        : Action(part), position(position), parameters(parameters) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
@@ -49,21 +54,10 @@ private:
 
 
 // -------------------- Update Actions -------------------- //
-// Not implemented yet
-
-// class UpdatePlane : public Action {
-// public:
-//     UpdatePlane(const ActionArgs& args) : Action(part), position(args.position), parameters(std::get<PlaneParams>(args.params)) {}  
-//     unsigned int Execute() override;
-
-// private:
-//     Vector3D position;
-//     PlaneParams parameters;
-// };
-
 class UpdatePoint : public Action {
 public:
-    UpdatePoint(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), id(id) {}
+    UpdatePoint(Part& part, const Vector3D& position, unsigned int id)
+        : Action(part), position(position), id(id) {}
     unsigned int Execute() override;
 
 private:
@@ -73,17 +67,19 @@ private:
 
 class UpdateLine : public Action {
 public:
-    UpdateLine(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)), id(id) {}
+    UpdateLine(Part& part, const Vector3D& position, const LineParams& parameters, unsigned int id)
+        : Action(part), position(position), parameters(parameters), id(id) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
-    LineParams parameters;  
+    LineParams parameters;
     unsigned int id;
 };
 
 class UpdateCircle : public Action {
 public:
-    UpdateCircle(Part& part, const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<CircleParams>(args.params)), id(id) {}
+    UpdateCircle(Part& part, const Vector3D& position, const CircleParams& parameters, unsigned int id)
+        : Action(part), position(position), parameters(parameters), id(id) {}
     unsigned int Execute() override;
 private:
     Vector3D position;
@@ -91,27 +87,15 @@ private:
     unsigned int id;
 };
 
-
-// class UpdateAction : public Action {
-// public:
-//     UpdateAction(const ActionArgs& args, unsigned int id) : Action(part), position(args.position), parameters(std::get<LineParams>(args.params)) {}
-//     unsigned int Execute() override;
-// private:
-//     Vector3D position;
-//     LineParams parameters;  
-// };
-
-
-
 // -------------------- Remove Actions -------------------- //
 
 class RemoveAction : public Action {
 public:
-    RemoveAction(Part& part, unsigned int id) : Action(part), id(id) {}
+    RemoveAction(Part& part, const std::vector<unsigned int>& ids) : Action(part), ids(ids) {}
     unsigned int Execute() override;
 
 private:
-    unsigned int id;
+    std::vector<unsigned int> ids;
 };
 
 class Deactivate : public Action {

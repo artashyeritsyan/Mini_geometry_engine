@@ -1,6 +1,7 @@
-#include <iostream>
-
 #include "Controller.hpp"
+
+#include <exception>
+#include <iostream>
 
 int main() {
     try {
@@ -8,7 +9,7 @@ int main() {
         controller.RunProgram();
     }
     catch (const std::exception& e) {
-        std::cerr << "Error: " << e.what() << std::endl;
+        std::cerr << "Server error: " << e.what() << '\n';
         return 1;
     }
 

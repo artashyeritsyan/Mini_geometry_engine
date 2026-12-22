@@ -3,25 +3,26 @@ import { WsClient } from './wsClient.js';
 
 const client = new WsClient();
 client.on('*', (message) => {
-  if (message?.type === 'ok') {
-    console.log(`OK (id ${message.id}):`, message.description);
-  } else if (message?.type === 'error') {
-    console.error('Error:', message.reason);
-
-    if (message.command !== undefined) {
-      console.error('  in', JSON.stringify(message.command));
-    }
-  } else {
-    console.log('Received:', JSON.stringify(message));
-  }
+  const output = message.status === 'error' ? process.stderr : process.stdout;
+  output.write(JSON.stringify(message) + '\n');
 });
 
-await client.connect(process.env.WS_URL ?? 'ws://127.0.0.1:8080');
-client.send({ type: 'ping' });
+try {
+  await client.connect(process.env.WS_URL ?? 'ws://127.0.0.1:8080');
+} catch (error) {
+  console.error('Cannot connect to the server:', error.message);
+  process.exit(1);
+}
 
-// Files given on the command line are sent right away: node client.js example.json
-for (const path of process.argv.slice(2)) {
-  await client.sendFile(path);
+try {
+  client.send({ type: 'ping' });
+  for (const path of process.argv.slice(2)) {
+    await client.sendFile(path);
+  }
+} catch (error) {
+  console.error('Not sent:', error.message);
+  client.close();
+  process.exit(1);
 }
 
 console.log(`Type a line and press Enter to send it. Ctrl+D quits.
@@ -36,7 +37,7 @@ for await (const line of createInterface({ input: process.stdin })) {
     if (text.startsWith('file ')) {
       await client.sendFile(text.slice('file '.length).trim());
     } else if (text.startsWith('{') || text.startsWith('[')) {
-      client.send(JSON.parse(text));
+      client.sendJson(text);
     } else {
       client.send({ type: 'text', text });
     }

@@ -1,14 +1,21 @@
 #include "Models/plane.hpp"
+#include "Exception/exception.hpp"
 
-#include "../../Headers/Exception/exception.hpp"
-
-double Dot(const Vector3D& v1, const Vector3D v2) {
-    return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
-}
+#include <cmath>
+#include <iterator>
+#include <string>
 
 Plane::Plane(unsigned int id, const Vector3D& position, Direction direction, double size)
         : Object(id, ObjectType::Plane), position(position), direction(direction), size(size)
 {
+    if (static_cast<std::size_t>(direction) >= std::size(STANDARD_PLANES)) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Invalid plane direction");
+    }
+    position.ValidateFinite();
+
+    if (!(size > 1.0)) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Plane size must be greater than 1");
+    }
     if (size > MAX_PLANE_SIZE) {
         throw EngineException(ErrorCode::InvalidGeometry,
             "Plane size cannot be greater than " + std::to_string(MAX_PLANE_SIZE));
@@ -27,27 +34,54 @@ const std::set<unsigned int>& Plane::GetShapeIds() const {
     return shapeIds;
 }
 
-void Plane::BoundaryCheck(const Vector3D& pos, double diameter) const
+void Plane::BoundaryCheck(const Vector3D& pos, double radius) const
 {
     const PlaneAxes& axes = STANDARD_PLANES[static_cast<int>(direction)];
 
-    const Vector3D d { pos.x - position.x, pos.y - position.y, pos.z - position.z };
+    const Vector3D d = pos - position;
+    d.ValidateFinite();
+    
+    if (!std::isfinite(radius) || radius < 0) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Boundary radius must be finite and nonnegative");
+    }
 
-    const double u = Dot(d, axes.right);
-    const double v = Dot(d, axes.up);
+    if (d.Dot(axes.normal) != 0.0) {
+        throw EngineException(ErrorCode::OutsideActivePlane, "Position must lie on the active plane");
+    }
 
+    const double u = d.Dot(axes.right);
+    const double v = d.Dot(axes.up);
+    const double limit = size / 2 + EPSILON;
 
-    if (std::abs(u) + diameter / 2 > size / 2 || std::abs(v) + diameter / 2 > size / 2) {
+    if (std::abs(u) + radius > limit || std::abs(v) + radius > limit) {
         throw EngineException(ErrorCode::OutOfBounds, "Position is out of plane bounds");
     }
 }
 
-bool Plane::IsContain(unsigned int id)
+void Plane::ValidateLine(const Vector3D& start, const Vector3D& end) const
 {
-    if (shapeIds.find(id) == shapeIds.end()) {
-        return false;
+    BoundaryCheck(start);
+    BoundaryCheck(end);
+
+    const PlaneAxes& axes = STANDARD_PLANES[static_cast<int>(direction)];
+    const Vector3D delta = end - start;
+
+    const double u = delta.Dot(axes.right);
+    const double v = delta.Dot(axes.up);
+
+    if (std::sqrt(u * u + v * v) < EPSILON) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Line is too short on the plane");
     }
-    else {
-        return true;
+}
+
+void Plane::CheckShape(unsigned int id) const
+{
+    if (!ContainsShape(id)) {
+        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
     }
+}
+
+bool Plane::ContainsShape(unsigned int id) const
+{
+    return shapeIds.find(id) != shapeIds.end();
 }

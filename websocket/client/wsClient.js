@@ -6,7 +6,7 @@ const RECONNECT_DELAY_MS = 1000;
 export class WsClient {
   #socket = null;
   #closed = false;
-  #handlers = new Map(); // type -> list of handlers
+  #handlers = new Map(); // status -> list of handlers
 
   // Rejects if the first connection fails. Once connected, drops are retried.
   connect(url) {
@@ -20,20 +20,24 @@ export class WsClient {
     this.#socket.send(JSON.stringify(obj));
   }
 
-  async sendFile(path) {
-    const text = await readFile(path, 'utf8');
-    let message;
+  sendJson(text, source = 'Input') {
+    // Preserve integer syntax. Reserializing 2.0 would silently send 2.
     try {
-      message = JSON.parse(text);
+      JSON.parse(text);
     } catch (error) {
-      throw new Error(`${path} is not valid JSON: ${error.message}`);
+      throw new Error(`${source} is not valid JSON: ${error.message}`);
     }
-    this.send(message);
+    if (this.#socket?.readyState !== WebSocket.OPEN) throw new Error('Not connected');
+    this.#socket.send(text);
   }
 
-  // Use the type '*' to receive every message.
-  on(type, handler) {
-    this.#handlers.set(type, [...(this.#handlers.get(type) ?? []), handler]);
+  async sendFile(path) {
+    this.sendJson(await readFile(path, 'utf8'), path);
+  }
+
+  // Use the status '*' to receive every message.
+  on(status, handler) {
+    this.#handlers.set(status, [...(this.#handlers.get(status) ?? []), handler]);
   }
 
   close() {
@@ -70,7 +74,7 @@ export class WsClient {
       console.error('Ignoring invalid JSON from server:', String(data));
       return;
     }
-    for (const key of [message?.type, '*']) {
+    for (const key of [message?.status, '*']) {
       for (const handler of this.#handlers.get(key) ?? []) handler(message);
     }
   }

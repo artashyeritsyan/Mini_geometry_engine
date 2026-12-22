@@ -19,7 +19,6 @@ private:
 private:
     Part part;
 
-    unsigned short port;
     WebSocketServer server;
 };
 

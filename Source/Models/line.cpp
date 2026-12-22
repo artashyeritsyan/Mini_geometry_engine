@@ -1,35 +1,30 @@
 #include "Models/line.hpp"
 #include "Exception/exception.hpp"
 
-#include <cmath>
-
 namespace {
 
-bool IsOnSameAxis(const Vector3D& a, const Vector3D& b) {
-    return (std::abs(a.x) < EPSILON && std::abs(b.x) < EPSILON) ||
-           (std::abs(a.y) < EPSILON && std::abs(b.y) < EPSILON) ||
-           (std::abs(a.z) < EPSILON && std::abs(b.z) < EPSILON);
+void ValidateEndpoints(const Vector3D& start, const Vector3D& end) {
+    const Vector3D delta = end - start;
+    delta.ValidateFinite();
+    if (delta.Length() < EPSILON) {
+        throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
+    }
 }
 
 } // namespace
 
-Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos) : Shape(id, ObjectType::Line)
+Line::Line(unsigned int id, const Vector3D& startPos, const Vector3D& endPos)
+    : Shape(id, ObjectType::Line), start(startPos), end(endPos)
 {
-    SetPositions(startPos, endPos);
+    ValidateEndpoints(start, end);
 }
 
-void Line::SetPositions(Vector3D startPos, Vector3D endPos)
+void Line::SetPositions(const Vector3D& startPos, const Vector3D& endPos)
 {
-    if (!IsOnSameAxis(startPos, endPos)) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Line endpoints must be on the same axis (XY, XZ or YZ)");
-    }
-
-    if (startPos.x == endPos.x && startPos.y == endPos.y && startPos.z == endPos.z) {
-        throw EngineException(ErrorCode::InvalidGeometry, "Line start and end points cannot be the same");
-    }
-
+    ValidateEndpoints(startPos, endPos);
+    const Vector3D newEnd = endPos;
     start = startPos;
-    end = endPos;
+    end = newEnd;
 }
 
 double Line::Length() const {
@@ -38,19 +33,6 @@ double Line::Length() const {
 
 Vector3D Line::Direction() const {
     return end - start;
-}
-
-void Line::SetStartPos(const Vector3D& newPosition)
-{
-    if (IsOnSameAxis(newPosition, end)) {
-        start = newPosition;
-    }
-}
-
-void Line::SetEndPos(const Vector3D& newPosition) {
-    if (IsOnSameAxis(start, newPosition)) {
-        end = newPosition;
-    }
 }
 
 const Vector3D& Line::GetStartPos() const
@@ -62,4 +44,3 @@ const Vector3D& Line::GetEndPos() const
 {
     return end;
 }
-

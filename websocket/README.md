@@ -27,12 +27,14 @@ in `Source/Network/`, and `Source/Controller.cpp` decides how to answer each mes
 
 ## Client
 
+The server accepts one client at a time, including during the WebSocket handshake. It closes additional connections before the handshake completes. After disconnecting, the next client continues with the same drawing.
+
 Needs Node.js 18+. Start the server first, then in another terminal:
 
 ```sh
 cd websocket/client
 npm install
-node client.js                  # or: node client.js example.json
+node client.js                  # or: node client.js testAdd.json
 ```
 
 Files named on the command line are sent when the client connects. Then type a
@@ -40,7 +42,7 @@ line and press Enter:
 
 | You type | What is sent |
 | --- | --- |
-| `{"action":0,"type":1,"position":[1,2,0]}` | that JSON, as it is |
+| `[0,1,[1,2,0]]` | that JSON, as it is |
 | `file example.json` | the contents of the file (paths are relative to where you started the client) |
 | anything else, e.g. `hello` | a text message, `{"type":"text","text":"hello"}` |
 
@@ -50,37 +52,36 @@ address, set `WS_URL`, e.g. `WS_URL=ws://127.0.0.1:9000 node client.js`.
 
 ## Commands
 
-A command is a JSON object. A file can hold one command, or a list `[ ... ]` of
-commands that are handled in order. The parser is in `Source/Parser/CommandParser.cpp`.
+A geometry command is an array. A file can contain a single command or a nonempty
+array of commands. Commands run in order and each receives its own reply.
+See the [command reference](../README.md#usage) for the full format and numeric rules.
 
-| Field | Value |
+| Operation | Example |
 | --- | --- |
-| `action` | `0` Add, `1` Update, `2` Remove |
-| `type` | `0` Plane, `1` Point, `2` Line, `3` Circle |
-| `position` | `[x, y, z]` or `{"x": 1, "y": 2, "z": 0}`. Not needed for Remove |
+| Add a Front plane | `[0,0,[0,0,0],100,0]` |
+| Add a point | `[0,1,[1,2,0]]` |
+| Add a line | `[0,2,[0,0,0],[3,4,0]]` |
+| Add a circle | `[0,3,[1,1,0],4]` |
+| Update circle 4 | `[1,3,4,[2,2,0],8]` |
+| Remove point 2 | `[2,2]` |
+| Deactivate the current plane | `[3]` |
+| Activate plane 1 | `[4,1]` |
 
-Each type also needs its own fields (not needed for Remove):
+The examples assume a fresh server. Plane size must satisfy `1 < size <= 10000`.
+Use integers or digit strings for actions, types, directions and IDs.
+The interactive client and file loader preserve numeric syntax. When using
+`WsClient` programmatically, use `sendJson(text)` to send original JSON text.
 
-| Type | Extra fields |
-| --- | --- |
-| Plane | `size` (greater than 0), `direction`: `0` Front, `1` Back, `2` Right, `3` Left, `4` Top, `5` Bottom |
-| Point | none |
-| Line | `end`: `[x, y, z]` |
-| Circle | `diameter` (greater than 0) |
-
-Numbers may also be written as strings, e.g. `"action": "0"`. Other fields are ignored.
-
-Example, adding a circle:
+Example success reply
 
 ```json
-{ "action": 0, "type": 3, "position": [1, 1, 0], "diameter": 4 }
+{"type":"ok","id":4,"description":"Add Circle at (1, 1, 0), radius 4"}
 ```
 
-The server replies with what it understood, or with the reason the command is invalid:
+Example error reply
 
 ```json
-{"action":"Add","object":"Circle","position":[1,1,0],"diameter":4,"type":"parsed"}
-{"type":"error","reason":"missing \"end\"","command":{...}}
+{"type":"error","code":"NoActivePlane","reason":"No active plane","command":[3]}
 ```
 
 ## Other messages
@@ -89,5 +90,5 @@ The server replies with what it understood, or with the reason the command is in
 | --- | --- | --- |
 | Server | `{"type":"welcome"}` | A client connects |
 | Client | `{"type":"ping"}` | Any time; the server replies `{"type":"pong"}` |
-| Client | `{"type":"text","text":"hello"}` | Any time; the server prints it and replies `{"type":"echo","text":"hello"}` |
+| Client | `{"type":"text","text":"hello"}` | Any time; the server replies `{"type":"echo","text":"hello"}` |
 | Server | `{"type":"error","reason":"..."}` | A message was invalid JSON, or not a command, text or ping |

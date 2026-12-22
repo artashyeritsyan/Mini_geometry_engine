@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "cmake -S ../.. -B ../../build && cmake --build ../../build --target websocket_tests"
+  },
   "dependencies": {
     "ws": "^8.23.1"
   }

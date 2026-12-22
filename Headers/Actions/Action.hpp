@@ -1,8 +1,7 @@
 #ifndef ACTION_HPP
 #define ACTION_HPP
 
-#include "Part.hpp"
-
+class Part;
 
 class Action {
 public:
@@ -11,7 +10,7 @@ public:
     virtual ~Action() = default;
 
 protected:
-    Part& part;  
+    Part& part;
 };
 
 #endif // ACTION_HPP

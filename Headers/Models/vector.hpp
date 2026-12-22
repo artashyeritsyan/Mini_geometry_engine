@@ -6,9 +6,11 @@ constexpr double EPSILON = 1e-9;
 class Vector3D {
 
 public:
-    Vector3D(double a_x = 0, double a_y = 0, double a_z = 0) : x(a_x), y(a_y), z(a_z) {}
+    Vector3D(double a_x, double a_y, double a_z);
 
+    void ValidateFinite() const;
     double Length() const;
+    double Dot(const Vector3D& other) const;
 
     Vector3D Normalized() const;
 

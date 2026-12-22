@@ -1,6 +1,9 @@
 #include "Part.hpp"
 
+#include <exception>
+#include <set>
 #include <string>
+#include <utility>
 
 #include "Exception/exception.hpp"
 #include "Models/circle.hpp"
@@ -13,136 +16,127 @@ unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, do
         throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate the current plane before creating a new one");
     }
 
-    objects[nextId] = std::make_unique<Plane>(nextId, position, direction, size);
-    
-    planes.push_back(nextId);
-    activePlaneId = nextId;
+    activePlaneId = RegisterObject(std::make_unique<Plane>(nextId, position, direction, size));
+
+    return activePlaneId;
+}
+
+unsigned int Part::RegisterObject(std::unique_ptr<Object> object, Plane* plane)
+{
+    if (nextId == 0) {
+        throw EngineException(ErrorCode::InvalidId, "No more object IDs are available");
+    }
+
+    try {
+        objects[nextId] = std::move(object);
+
+        if (plane) {
+            plane->AddShape(nextId);
+        }
+    }
+    catch (const std::exception& e) {
+        objects.erase(nextId);
+        throw EngineException(ErrorCode::InternalError,
+            "Failed to register object " + std::to_string(nextId) + ": " + e.what());
+    }
 
     return nextId++;
 }
 
 unsigned int Part::CreatePoint(const Vector3D& position)
 {
-    Plane& plane = GetActivePlane();
-
-    // Vector3D bounds = plane
+    Plane& plane = GetPlane();
 
     plane.BoundaryCheck(position);
 
-    objects[nextId] = std::make_unique<Point>(nextId, position);
-    plane.AddShape(nextId);
-
-    return nextId++;
+    return RegisterObject(std::make_unique<Point>(nextId, position), &plane);
 }
 
 unsigned int Part::CreateLine(const Vector3D& start, const Vector3D& end)
 {
-    Plane& plane = GetActivePlane();
+    Plane& plane = GetPlane();
 
-    plane.BoundaryCheck(start);
-    plane.BoundaryCheck(end);
+    plane.ValidateLine(start, end);
 
-    objects[nextId] = std::make_unique<Line>(nextId, start, end);
-    plane.AddShape(nextId);
-
-    return nextId++;
+    return RegisterObject(std::make_unique<Line>(nextId, start, end), &plane);
 }
 
-unsigned int Part::CreateCircle(const Vector3D& position, double diameter)
+unsigned int Part::CreateCircle(const Vector3D& position, double radius)
 {
-    Plane& plane = GetActivePlane();
+    Plane& plane = GetPlane();
 
-    plane.BoundaryCheck(position, diameter);
+    auto circle = std::make_unique<Circle>(nextId, position, radius);
+    plane.BoundaryCheck(position, radius);
 
-    objects[nextId] = std::make_unique<Circle>(nextId, position, diameter);
-    plane.AddShape(nextId);
-
-    return nextId++;
+    return RegisterObject(std::move(circle), &plane);
 }
 
-unsigned int Part::UpdatePoint(unsigned int id, const Vector3D &position)
+unsigned int Part::UpdatePoint(unsigned int id, const Vector3D& position)
 {
-    auto* point = dynamic_cast<Point*>(&GetObject(id));
+    Point* point = dynamic_cast<Point*>(GetObjectPtr(id));
 
     if (!point) {
-        throw EngineException(ErrorCode::WrongObjectType, "Object is not a point");
+        throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a point");
     }
 
-    Plane& plane = GetActivePlane();
+    const Plane& plane = GetPlane();
 
-    if (!plane.IsContain(id)) {
-        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
-    }
-
+    plane.CheckShape(id);
     plane.BoundaryCheck(position);
-
     point->SetPosition(position);
-
     return id;
 }
 
-unsigned int Part::UpdateLine(unsigned int id, const Vector3D &start, const Vector3D &end)
+unsigned int Part::UpdateLine(unsigned int id, const Vector3D& start, const Vector3D& end)
 {
-    auto* line = dynamic_cast<Line*>(&GetObject(id));
+    Line* line = dynamic_cast<Line*>(GetObjectPtr(id));
 
     if (!line) {
-        throw EngineException(ErrorCode::WrongObjectType, "Object is not a line");
-    }
-    
-    Plane& plane = GetActivePlane();
-
-    if (!plane.IsContain(id)) {
-        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+        throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a line");
     }
 
-    plane.BoundaryCheck(start);
-    plane.BoundaryCheck(end);
+    const Plane& plane = GetPlane();
 
+    plane.CheckShape(id);
+    plane.ValidateLine(start, end);
     line->SetPositions(start, end);
-
     return id;
 }
 
-unsigned int Part::UpdateCircle(unsigned int id, const Vector3D &position, double diameter)
+unsigned int Part::UpdateCircle(unsigned int id, const Vector3D& position, double radius)
 {
-    auto* circle = dynamic_cast<Circle*>(&GetObject(id));
-    
+    Circle* circle = dynamic_cast<Circle*>(GetObjectPtr(id));
+
     if (!circle) {
-        throw EngineException(ErrorCode::WrongObjectType, "Object is not a circle");
-    }
-    
-    Plane& plane = GetActivePlane();
-
-    if (!plane.IsContain(id)) {
-        throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
+        throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a circle");
     }
 
+    const Plane& plane = GetPlane();
 
-    /// TODO: Ask about correctness of creating new object instead of update parameters
-    Circle updatedCircle(id, position, diameter);
-    plane.BoundaryCheck(position, diameter);
-
-    *circle = updatedCircle;
-
+    plane.CheckShape(id);
+    plane.BoundaryCheck(position, radius);
+    circle->SetRadius(radius);
+    circle->SetPosition(position);
     return id;
 }
 
 unsigned int Part::DeactivatePlane()
 {
-    GetActivePlane();
-    unsigned int deactivated = activePlaneId;
+    const unsigned int id = ActivePlaneId();
     activePlaneId = 0;
-
-    return deactivated;
+    return id;
 }
 
 unsigned int Part::ActivatePlane(unsigned int id)
 {
+    if (id == 0) {
+        throw EngineException(ErrorCode::InvalidId, "Plane ID cannot be 0");
+    }
+
     if (activePlaneId != 0) {
         throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate current plane to Activate another one");
     }
-
-    GetPlane(id);  // Just checking that it is a plane before activating
+    GetPlane(id);
     activePlaneId = id;
 
     return id;
@@ -150,63 +144,120 @@ unsigned int Part::ActivatePlane(unsigned int id)
 
 void Part::Remove(unsigned int id)
 {
-    if (GetType(id) == ObjectType::Plane) {
-        for (auto& shapeId : GetPlane(id).GetShapeIds()) {
-            objects.erase(shapeId);
+    Remove(std::vector<unsigned int>{id});
+}
+
+void Part::Remove(const std::vector<unsigned int>& ids)
+{
+    if (ids.empty()) {
+        throw EngineException(ErrorCode::InvalidCommand, "Remove requires at least one ID");
+    }
+
+    std::set<unsigned int> uniqueIds;
+
+    for (unsigned int id : ids) {
+        if (!uniqueIds.insert(id).second) {
+            throw EngineException(ErrorCode::InvalidId, "Duplicate object ID " + std::to_string(id));
+        }
+    }
+
+    bool hasPlanes = false;
+    bool hasShapes = false;
+    for (unsigned int id : ids) {
+        if (GetType(id) == ObjectType::Plane) {
+            hasPlanes = true;
+        }
+        else {
+            hasShapes = true;
+        }
+    }
+
+    if (hasPlanes && hasShapes) {
+        throw EngineException(ErrorCode::WrongObjectType, "Cannot remove planes and shapes together");
+    }
+
+    if (hasPlanes) {
+        if (activePlaneId != 0) {
+            throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate the current plane before removing a plane");
         }
 
-        if (activePlaneId == id) {
-            activePlaneId = 0;
+        std::vector<unsigned int> children;
+        for (unsigned int id : ids) {
+            const auto& shapeIds = GetPlane(id).GetShapeIds();
+            children.insert(children.end(), shapeIds.begin(), shapeIds.end());
+        }
+        for (unsigned int shapeId : children) {
+            objects.erase(shapeId);
         }
     }
     else {
-        for (auto& object : objects) {
-            if (object.second->GetType() == ObjectType::Plane) {
-                static_cast<Plane&>(*object.second).RemoveShape(id);
+        Plane& plane = GetPlane();
+        for (unsigned int id : ids) {
+            if (!plane.ContainsShape(id)) {
+                throw EngineException(ErrorCode::OutsideActivePlane,
+                    "Object " + std::to_string(id) + " is not in the active plane");
             }
+        }
+        for (unsigned int id : ids) {
+            plane.RemoveShape(id);
         }
     }
 
-    objects.erase(id);
+    for (unsigned int id : ids) {
+        objects.erase(id);
+    }
 }
 
-Object& Part::GetObject(unsigned int id)
+Object* Part::GetObjectPtr(unsigned int id) const
 {
-    if (objects.find(id) == objects.end()) {
+    auto it = objects.find(id);
+    if (it == objects.end()) {
         throw EngineException(ErrorCode::ObjectNotFound, "Object " + std::to_string(id) + " does not exist");
     }
 
-    return *objects[id];
+    return it->second.get();
 }
 
-ObjectType Part::GetType(unsigned int id)
+const Object& Part::GetObject(unsigned int id) const
+{
+    return *GetObjectPtr(id);
+}
+
+ObjectType Part::GetType(unsigned int id) const
 {
     return GetObject(id).GetType();
 }
 
 Plane& Part::GetPlane(unsigned int id)
 {
-    if (GetType(id) != ObjectType::Plane) {
+    if (id == 0) {
+        id = ActivePlaneId();
+    }
+
+    Plane* plane = dynamic_cast<Plane*>(GetObjectPtr(id));
+
+    if (!plane) {
         throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a plane");
     }
 
-    return static_cast<Plane&>(GetObject(id));
+    return *plane;
 }
 
-Shape& Part::GetShape(unsigned int id)
+const Shape& Part::GetShape(unsigned int id) const
 {
-    if (GetType(id) == ObjectType::Plane) {
+    const Shape* shape = dynamic_cast<const Shape*>(GetObjectPtr(id));
+
+    if (!shape) {
         throw EngineException(ErrorCode::WrongObjectType, "Object " + std::to_string(id) + " is not a shape");
     }
 
-    return static_cast<Shape&>(GetObject(id));
+    return *shape;
 }
 
-Plane& Part::GetActivePlane()
+unsigned int Part::ActivePlaneId() const
 {
     if (activePlaneId == 0) {
         throw EngineException(ErrorCode::NoActivePlane, "No active plane");
     }
-
-    return GetPlane(activePlaneId);
+    return activePlaneId;
 }

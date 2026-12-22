@@ -1,72 +1,60 @@
 #include "Actions/AllActions.hpp"
 
-#include "Models/shape.hpp"
 #include "Exception/exception.hpp"
 #include "Parser/CommandParser.hpp"
+#include "Part.hpp"
+
+#include <variant>
 
 
-/// TODO: Make the action creation more generic instead of this switch 
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 {
+
     switch (command.action) {
     case ActionType::Add:
         switch (command.object) {
             case ObjectType::Plane:
-                return std::make_unique<AddPlane>(part, command.args);
+                return std::make_unique<AddPlane>(part, command.position, std::get<PlaneParams>(command.params));
             case ObjectType::Point:
-                return std::make_unique<AddPoint>(part, command.args);
+                return std::make_unique<AddPoint>(part, command.position);
             case ObjectType::Line:
-                return std::make_unique<AddLine>(part, command.args);
+                return std::make_unique<AddLine>(part, command.position, std::get<LineParams>(command.params));
             case ObjectType::Circle:
-                return std::make_unique<AddCircle>(part, command.args);
+                return std::make_unique<AddCircle>(part, command.position, std::get<CircleParams>(command.params));
             default:
                 throw EngineException(ErrorCode::UnsupportedAction, "Unsupported object type for Add");
         }
 
     case ActionType::Update: {
-        unsigned int id = command.id;
 
-        if (id == 0) {
-            throw EngineException(ErrorCode::InvalidId, "Id cannot be 0");
-        }
-
-        ObjectType type = part.GetType(id);
-
-        if (type == ObjectType::Plane) {
-            throw EngineException(ErrorCode::UnsupportedAction, "Planes cannot be updated");
-        }
-
-        if (!part.GetActivePlane().IsContain(id)) {
-            throw EngineException(ErrorCode::OutsideActivePlane, "Object is not in the active plane");
-        }
-
-        switch (type) {
+        switch (command.object) {
             case ObjectType::Plane:
-                break;
+                throw EngineException(ErrorCode::UnsupportedAction, "Planes cannot be updated");
 
             case ObjectType::Point:
-                return std::make_unique<UpdatePoint>(part, command.args, id);
+                return std::make_unique<UpdatePoint>(part, command.position, command.id);
 
             case ObjectType::Line:
-                return std::make_unique<UpdateLine>(part, command.args, id);
+                return std::make_unique<UpdateLine>(part, command.position, std::get<LineParams>(command.params), command.id);
 
             case ObjectType::Circle:
-                return std::make_unique<UpdateCircle>(part, command.args, id);
+                return std::make_unique<UpdateCircle>(part, command.position, std::get<CircleParams>(command.params), command.id);
         }
 
         break;
     }
 
     case ActionType::Remove:
-        return std::make_unique<RemoveAction>(part, command.id);
-        
+        return std::make_unique<RemoveAction>(part, command.ids);
+
     case ActionType::Deactivate:
         return std::make_unique<Deactivate>(part);
 
     case ActionType::Activate:
         return std::make_unique<ActivatePlane>(part, command.id);
     }
-    // throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
+
+    throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
 }
 
 unsigned int AddPlane::Execute()
@@ -86,30 +74,28 @@ unsigned int AddLine::Execute()
 
 unsigned int AddCircle::Execute()
 {
-    return part.CreateCircle(position, parameters.diameter);
+    return part.CreateCircle(position, parameters.radius);
 }
 
 unsigned int RemoveAction::Execute()
 {
-    part.Remove(id);
-    return id;
+    part.Remove(ids);
+    return ids.front();
 }
 
 unsigned int UpdatePoint::Execute()
 {
-    part.UpdatePoint(id, position);
-    return id;   
+    return part.UpdatePoint(id, position);
 }
 
 unsigned int UpdateLine::Execute()
 {
-    part.UpdateLine(id, position, parameters.end);
-    return id;
+    return part.UpdateLine(id, position, parameters.end);
 }
 
 unsigned int UpdateCircle::Execute()
 {
-    return part.UpdateCircle(id, position, parameters.diameter);
+    return part.UpdateCircle(id, position, parameters.radius);
 }
 
 unsigned int Deactivate::Execute()

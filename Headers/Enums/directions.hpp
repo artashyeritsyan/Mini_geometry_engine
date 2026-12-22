@@ -2,7 +2,7 @@
 #define DIRECTIONS_HPP
 
 enum class Direction {
-    Front,      // (1, 0, 0), (0, 1, 0), (0, 0, 1)
+    Front,
     Back,
     Right,
     Left,

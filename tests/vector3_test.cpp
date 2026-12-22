@@ -1,7 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <iostream>
-
 #include "Exception/exception.hpp"
 #include "Models/vector.hpp"
 
@@ -27,7 +25,6 @@ TEST(Vector3DTest, LenghtNegativeCheck) {
 
 TEST(Vector3DTest, LenghtZeroCheck) {
     EXPECT_NEAR(Vector3D(0, 0, 0).Length(), 0, EPSILON);
-    // EXPECT_NEAR(Vector3D(0, -4, -3).Length(), , EPSILON);
 }
 
 
@@ -43,12 +40,52 @@ TEST(Vector3DTest, NormalizeCorrectness) {
 
 TEST(Vector3DTest, NormalizeNegativeCorrectness) {
     ExpectVectorNear(Vector3D(0, -4, 0).Normalized(), Vector3D(0, -1, 0));
-    Vector3D v(-3, -4, 0);
-    auto v1 = v.Normalized();
-
-    std::cout << "v.x = " << v1.x << " v.y = " << v1.y << " v.z = " << v1.z << std::endl;
-
     ExpectVectorNear(Vector3D(-3, -4, 0).Normalized(), Vector3D(-0.6, -0.8, 0));
 }
 
+TEST(Vector3DTest, DotProductCheck) {
+    Vector3D a(1, 2, 3);
+    Vector3D b(4, 5, 6);
 
+    EXPECT_NEAR(a.Dot(b), 32, EPSILON);
+    EXPECT_NEAR(b.Dot(a), 32, EPSILON);
+}
+
+TEST(Vector3DTest, PerpendicularVectorsChecl) {
+    Vector3D a(3, 4, 0);
+    Vector3D b(-4, 3, 0);
+
+    EXPECT_NEAR(a.Dot(b), 0, EPSILON);
+}
+
+TEST(Vector3DTest, OpositeVectorsCHeck) {
+    Vector3D a(0, 0, 1);
+    Vector3D b(0, 0, -1);
+
+    EXPECT_NEAR(a.Dot(b), -1, EPSILON);
+}
+
+TEST(Vector3DTest, VectorsSumCheck) {
+    Vector3D a(1, -2, 3);
+    Vector3D b(4, 5, -6);
+
+    ExpectVectorNear(a + b, Vector3D(5, 3, -3));
+}
+
+TEST(Vector3DTest, VectorsSubtractionCheck) {
+    Vector3D a(1, -2, 3);
+    Vector3D b(4, 5, -6);
+
+    ExpectVectorNear(a - b, Vector3D(-3, -7, 9));
+}
+
+TEST(Vector3DTest, NormalizeUnderEpsilon) {
+    EXPECT_THROW(Vector3D(EPSILON / 2, 0, 0).Normalized(), EngineException);
+}
+
+TEST(Vector3DTest, NormalizedLengthCheck) {
+    Vector3D vector(2, -3, 6);
+
+    EXPECT_NEAR(vector.Normalized().Length(), 1, EPSILON);
+    EXPECT_NEAR(vector.Length(), 7, EPSILON);
+}
