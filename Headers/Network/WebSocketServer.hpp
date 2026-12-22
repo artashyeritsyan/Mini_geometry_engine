@@ -17,15 +17,12 @@ public:
     explicit WebSocketServer(unsigned short port);
     ~WebSocketServer();
 
-    void run();   
-    void stop(); 
+    void run();
 
     void onConnect(std::function<void(ClientId)> handler);
-    void onDisconnect(std::function<void(ClientId)> handler);
     void onMessage(std::function<void(ClientId, const nlohmann::ordered_json&)> handler);
 
     void send(ClientId id, const nlohmann::ordered_json& message);
-    void broadcast(const nlohmann::ordered_json& message);
 
 private:
     void accept();
@@ -37,7 +34,6 @@ private:
     ClientId nextId_ = 1;
 
     std::function<void(ClientId)> onConnect_ = [](ClientId) {};
-    std::function<void(ClientId)> onDisconnect_ = [](ClientId) {};
     std::function<void(ClientId, const nlohmann::ordered_json&)> onMessage_ =
         [](ClientId, const nlohmann::ordered_json&) {};
 };

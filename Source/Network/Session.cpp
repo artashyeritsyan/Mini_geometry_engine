@@ -3,7 +3,6 @@
 #include "Network/JsonText.hpp"
 #include "Parser/CommandParser.hpp"
 
-#include <boost/algorithm/string/predicate.hpp>
 #include <boost/asio/buffer.hpp>
 
 #include <cstddef>
@@ -15,23 +14,8 @@ namespace beast = boost::beast;
 namespace websocket = beast::websocket;
 using json = nlohmann::ordered_json;
 
-namespace {
-const char* fileHint = "Use 'file path_to_json' to load a JSON file. Example: file qa/QA04.json";
-
-bool IsJsonPath(const std::string& text)
-{
-    if (!boost::algorithm::iends_with(text, ".json")) {
-        return false;
-    }
-
-    return text.find_first_of(" \t") == std::string::npos ||
-           text.find_first_of("/\\") != std::string::npos;
-}
-}
-
 Session::Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks)
     : ws_(std::move(socket)), callbacks_(std::move(callbacks)) {}
-
 
 void Session::start() {
     ws_.set_option(websocket::stream_base::timeout::suggested(beast::role_type::server));
@@ -53,7 +37,7 @@ void Session::read() {
             return;
         }
         const std::string text = beast::buffers_to_string(self->buffer_.data());
-        self->buffer_.consume(self->buffer_.size());  // async_read appends, so clear it
+        self->buffer_.consume(self->buffer_.size());
         self->handleMessage(text);
         self->read();
     });
@@ -64,21 +48,9 @@ void Session::handleMessage(const std::string& text) {
     try {
         message = ParseMessage(text);
     } catch (const std::exception& e) {
-        if (IsJsonPath(text)) {
-            sendError(ErrorCode::InvalidCommand, fileHint);
-        } else {
-            sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
-        }
+        sendError(ErrorCode::InvalidCommand, std::string("invalid JSON: ") + e.what());
         return;
     }
-
-    const json& input = message.contains("type") && message["type"] == "text" && message.contains("text")
-                      ? message["text"] : message;
-    if (input.is_string() && IsJsonPath(input.get_ref<const std::string&>())) {
-        sendError(ErrorCode::InvalidCommand, fileHint);
-        return;
-    }
-
 
     try {
         callbacks_.onMessage(message);
@@ -90,17 +62,16 @@ void Session::handleMessage(const std::string& text) {
 void Session::sendError(ErrorCode code, const std::string& reason) {
     std::cerr << "WebSocket error [" << ErrorCodeName(code) << "]: " << reason << '\n';
     const json error = {{"status", "error"}, {"code", ErrorCodeName(code)}, {"reason", reason}};
-    send(std::make_shared<const std::string>(ToJsonText(error)));
+    send(ToJsonText(error));
 }
 
-void Session::send(std::shared_ptr<const std::string> text) {
+void Session::send(std::string text) {
     writeQueue_.push_back(std::move(text));
     if (writeQueue_.size() == 1) write();
 }
 
 void Session::write() {
-
-    ws_.async_write(boost::asio::buffer(*writeQueue_.front()),
+    ws_.async_write(boost::asio::buffer(writeQueue_.front()),
                     [self = shared_from_this()](beast::error_code ec, std::size_t) {
         if (ec) return;  // the pending read fails too and reports the disconnect
         self->writeQueue_.pop_front();

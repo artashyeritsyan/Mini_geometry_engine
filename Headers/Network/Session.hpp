@@ -16,14 +16,14 @@ public:
     struct Callbacks {
         std::function<void()> onOpen;
         std::function<void(const nlohmann::ordered_json&)> onMessage;
-        std::function<void()> onClose;  
+        std::function<void()> onClose;
     };
 
     Session(boost::asio::ip::tcp::socket socket, Callbacks callbacks);
 
     void start();
 
-    void send(std::shared_ptr<const std::string> text);
+    void send(std::string text);
 
 private:
     void read();
@@ -33,6 +33,6 @@ private:
 
     boost::beast::websocket::stream<boost::beast::tcp_stream> ws_;
     boost::beast::flat_buffer buffer_;
-    std::deque<std::shared_ptr<const std::string>> writeQueue_;
+    std::deque<std::string> writeQueue_;
     Callbacks callbacks_;
 };

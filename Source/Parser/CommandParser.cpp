@@ -21,10 +21,10 @@ const char* const ACTION_NAMES[]    = {"add", "update", "remove", "deactivate", 
 const char* const OBJECT_NAMES[]    = {"plane", "point", "line", "circle"};
 const char* const DIRECTION_NAMES[] = {"front", "back", "right", "left", "top", "bottom"};
 
-const std::size_t FIELD_COUNTS[]      = {5, 3, 4, 4};
-const std::size_t ID_FIELD_COUNT     = 2;
+const std::size_t FIELD_COUNTS[] = {5, 3, 4, 4};
 
-
+// The JSON parser validates the syntax. Walk the source to recover each
+// number's original spelling, skipping quoted strings and their escapes.
 std::string_view NextNumber(std::string_view text, std::size_t& pos)
 {
     while (pos < text.size()) {
@@ -33,7 +33,7 @@ std::string_view NextNumber(std::string_view text, std::size_t& pos)
             while (pos < text.size()) {
                 const char ch = text[pos++];
                 if (ch == '"') break;
-                if (ch == '\\' && pos < text.size()) ++pos;
+                if (ch == '\\') ++pos;
             }
         }
         else if (c == '-' || (c >= '0' && c <= '9')) {
@@ -45,12 +45,10 @@ std::string_view NextNumber(std::string_view text, std::size_t& pos)
     return {};
 }
 
-std::string_view SignificantDigits(std::string_view token)
+bool Underflowed(const json& value, std::string_view token)
 {
-    const auto mantissa = token.substr(0, token.find_first_of("eE"));
-    const auto first = mantissa.find_first_of("123456789");
-    if (first == mantissa.npos) return {};
-    return mantissa.substr(first);
+    return value.is_number_float() && value.get<double>() == 0 &&
+           token.find_first_of("123456789") < token.find_first_of("eE");
 }
 
 void CheckLength(const json& values, std::size_t expected) {
@@ -68,14 +66,13 @@ double ToNumber(const json& value, const std::string& parameterName) {
     throw EngineException(ErrorCode::InvalidCommand, "\"" + parameterName + "\" must be a number");
 }
 
-
 unsigned int ReadInteger(const json& value, const std::string& name,
                          unsigned int minimum, unsigned int maximum)
 {
     if (value.is_number_integer() && value >= minimum && value <= maximum) {
         return value.get<unsigned int>();
     }
-    
+
     throw EngineException(ErrorCode::InvalidCommand,
         "\"" + name + "\" must be an integer from " + std::to_string(minimum) +
         " to " + std::to_string(maximum));
@@ -88,7 +85,6 @@ int ReadIndex(const json& value, const std::string& name, int count) {
 unsigned int ReadId(const json& value) {
     return ReadInteger(value, "id", 1, UINT_MAX);
 }
-
 
 Vector3D ReadVector(const json& value, const std::string& parameterName) {
     if (value.is_array() && value.size() == 3) {
@@ -111,20 +107,16 @@ json ParseMessage(const std::string& text)
         throw std::runtime_error("unexpected NUL byte");
     }
 
-    std::size_t pos = 0;
-    bool commands = false;
+    std::size_t numberPosition = 0;
+    bool commandArray = false;
     return json::parse(text, [&](int depth, json::parse_event_t event, json& value) {
         if (depth > 32) throw std::runtime_error("too deeply nested");
-        if (depth == 0) commands = event == json::parse_event_t::array_start;
-        if (!commands || event != json::parse_event_t::value || !value.is_number()) return true;
+        if (depth == 0 && event == json::parse_event_t::array_start) commandArray = true;
 
-        const auto token = NextNumber(text, pos);
-        if (!value.is_number_float()) return true;
-
-        // Reject nonzero decimals that underflowed, without dropping the rest of a batch.
-        const double number = value.get<double>();
-        if (number == 0 && !SignificantDigits(token).empty()) {
-            value = nullptr;
+        if (commandArray && event == json::parse_event_t::value && value.is_number()) {
+            const auto token = NextNumber(text, numberPosition);
+            // Keep the batch intact so the command parser can reject just this value.
+            if (Underflowed(value, token)) value = nullptr;
         }
         return true;
     });
@@ -139,13 +131,16 @@ Command ParseCommand(const json& values)
     Command command{};
     command.action = static_cast<ActionType>(ReadIndex(values[0], "action", ACTION_COUNT));
 
-    if (command.action == ActionType::Deactivate) {
+    switch (command.action) {
+    case ActionType::Deactivate:
         CheckLength(values, 1);
         return command;
-    }
-
-    if (command.action == ActionType::Remove) {
-        CheckLength(values, ID_FIELD_COUNT);
+    case ActionType::Activate:
+        CheckLength(values, 2);
+        command.id = ReadId(values[1]);
+        return command;
+    case ActionType::Remove: {
+        CheckLength(values, 2);
         const auto& ids = values[1];
         if (ids.is_array()) {
             if (ids.empty()) {
@@ -159,14 +154,11 @@ Command ParseCommand(const json& values)
         else {
             command.ids.push_back(ReadId(ids));
         }
-        if (command.ids.size() == 1) command.id = command.ids.front();
         return command;
     }
-
-    if (command.action == ActionType::Activate) {
-        CheckLength(values, ID_FIELD_COUNT);
-        command.id = ReadId(values[1]);
-        return command;
+    case ActionType::Add:
+    case ActionType::Update:
+        break;
     }
 
     if (values.size() < 2) {
@@ -176,14 +168,11 @@ Command ParseCommand(const json& values)
     const int type = ReadIndex(values[1], "type", OBJECT_COUNT);
     command.object = static_cast<ObjectType>(type);
 
-    std::size_t positionIndex = 2;
-    if (command.action == ActionType::Update) {
-        CheckLength(values, FIELD_COUNTS[type] + 1);
+    const bool isUpdate = command.action == ActionType::Update;
+    const std::size_t positionIndex = isUpdate ? 3 : 2;
+    CheckLength(values, FIELD_COUNTS[type] + isUpdate);
+    if (isUpdate) {
         command.id = ReadId(values[2]);
-        positionIndex = 3;
-    }
-    else {
-        CheckLength(values, FIELD_COUNTS[type]);
     }
 
     command.position = ReadVector(values[positionIndex], "position");
