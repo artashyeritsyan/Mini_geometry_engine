@@ -49,3 +49,31 @@ TEST(PartTest, UpdateTest) {
     EXPECT_NEAR(line.GetEndPos().y, 1, EPSILON);
     EXPECT_NEAR(line.GetEndPos().z, 0, EPSILON);
 }
+
+TEST(PartTest, PlanesActivateAndDeactivateTest) {
+    Part part;
+
+    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 16);
+    part.CreateLine(Vector3D(2, 2, 0), Vector3D(7, 2, 0));
+    part.DeactivatePlane();
+    EXPECT_THROW(part.DeactivatePlane(), EngineException);
+    
+    part.CreatePlane(Vector3D(5, 5, 0), Direction::Front, 100);
+    EXPECT_THROW(part.ActivatePlane(1), EngineException);
+    EXPECT_THROW(part.UpdateLine(2, Vector3D(2, 2, 0), Vector3D(1, 1, 0)), EngineException);
+    
+    part.DeactivatePlane();
+    EXPECT_THROW(part.ActivatePlane(2), EngineException);
+
+    part.ActivatePlane(1);
+    part.UpdateLine(2, Vector3D(1, 2, 0), Vector3D(3, 4, 0));
+
+    const Line& line = dynamic_cast<const Line&>(part.GetObject(2));
+    
+    EXPECT_NEAR(line.GetStartPos().x, 1, EPSILON);
+    EXPECT_NEAR(line.GetStartPos().y, 2, EPSILON);
+    EXPECT_NEAR(line.GetStartPos().z, 0, EPSILON);
+    EXPECT_NEAR(line.GetEndPos().x, 3, EPSILON);
+    EXPECT_NEAR(line.GetEndPos().y, 4, EPSILON);
+    EXPECT_NEAR(line.GetEndPos().z, 0, EPSILON);
+}
