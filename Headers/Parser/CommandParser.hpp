@@ -18,6 +18,8 @@ struct Command {
     Vector3D position{0, 0, 0};
     ShapeParams params{};
     std::vector<unsigned int> ids;
+    int extrudeDirection = 0;
+    double height = 0;
 };
 
 nlohmann::ordered_json ParseMessage(const std::string& text);

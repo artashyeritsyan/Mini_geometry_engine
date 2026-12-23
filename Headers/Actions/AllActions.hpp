@@ -121,13 +121,16 @@ private:
 
 // -------------------- Extrude Actions -------------------- //
 
-class ExtrudeAction : public Action {  /// TODO: Make the extrudeDirection to be a bool or just a int with values 0 or 1 for up or down extrudes
+class ExtrudeAction : public Action {
 public:
-    ExtrudeAction(Part& part, const std::vector<unsigned int>& ids, int extrudeDirection, double height) : Action(part), ids(ids) {}
+    ExtrudeAction(Part& part, const std::vector<unsigned int>& ids, int extrudeDirection, double height)
+        : Action(part), ids(ids), direction(extrudeDirection), height(height) {}
     unsigned int Execute() override;
 
 private:
     std::vector<unsigned int> ids;
+    int direction;
+    double height;
 };
 
 

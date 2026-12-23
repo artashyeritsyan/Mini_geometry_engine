@@ -292,23 +292,26 @@ Response:
 
 Query style`
 
-    Extrude a Circle:  [5, id]
-    Extrude a Polygon: [5, [id1, id2, id3, ...]]
+    Extrude a Circle:  [5, id, direction, height]
+    Extrude a Polygon: [5, [id1, id2, id3, ...], direction, height]
+
+Direction **0** is for extruding in *positive* normal vector of the active plane
+Direction **1** for extruding to *opposite* of the normal vector
 
 Exctrude action examples`
 ```json
 Extrude a Circle:
-    [5, 2]
+    [5, 2, 0, 10]
 
 Response:
-    {"status":"ok","action":"extrude","id":5}               // TODO: add a Topology print
+    {"status":"ok","action":"extrude","id":5,"direction":0, "height":10}               // TODO: add a Topology print
     
     
 Extrude a Polygon:
-    [5, [1, 2, 3, 4]]
+    [5, [1, 2, 3, 4], 1, 10]
 
 Response:
-    {"status":"ok","action":"extrude","ids":[1, 2, 3, 4]}  // TODO: add a Topology for extruded object
+    {"status":"ok","action":"extrude","ids":[1, 2, 3, 4], "direction":1, "height":5}  // TODO: add a Topology for extruded object
 ```
 
 There are two types of *Faces*:  `Planar` and `Cylindric`. Two types of *Edges*: `Line` and `Circle`

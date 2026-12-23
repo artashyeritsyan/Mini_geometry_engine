@@ -13,11 +13,11 @@ using json = nlohmann::ordered_json;
 
 namespace {
 
-const int ACTION_COUNT    = static_cast<int>(ActionType::Activate) + 1;
+const int ACTION_COUNT    = static_cast<int>(ActionType::Extrude) + 1;
 const int OBJECT_COUNT    = static_cast<int>(ObjectType::Circle) + 1;
 const int DIRECTION_COUNT = static_cast<int>(Direction::Bottom) + 1;
 
-const char* const ACTION_NAMES[]    = {"add", "update", "remove", "deactivate", "activate"};
+const char* const ACTION_NAMES[]    = {"add", "update", "remove", "deactivate", "activate", "extrude"};
 const char* const OBJECT_NAMES[]    = {"plane", "point", "line", "circle"};
 const char* const DIRECTION_NAMES[] = {"front", "back", "right", "left", "top", "bottom"};
 
@@ -139,10 +139,15 @@ Command ParseCommand(const json& values)
         CheckLength(values, 2);
         command.id = ReadId(values[1]);
         return command;
-    case ActionType::Remove: {
-        CheckLength(values, 2);
+    case ActionType::Remove:
+    case ActionType::Extrude: {
+        const bool extrude = command.action == ActionType::Extrude;
+        CheckLength(values, extrude ? 4 : 2);
         const auto& ids = values[1];
         if (ids.is_array()) {
+            if (extrude && ids.size() < 3) {
+                throw EngineException(ErrorCode::InvalidCommand, "Polygon extrusion requires at least three IDs");
+            }
             if (ids.empty()) {
                 throw EngineException(ErrorCode::InvalidCommand, "Remove requires at least one ID");
             }
@@ -153,6 +158,11 @@ Command ParseCommand(const json& values)
         }
         else {
             command.ids.push_back(ReadId(ids));
+            if (extrude) command.id = command.ids.front();
+        }
+        if (extrude) {
+            command.extrudeDirection = ReadIndex(values[2], "direction", 2);
+            command.height = ToNumber(values[3], "height");
         }
         return command;
     }
@@ -198,6 +208,15 @@ Command ParseCommand(const json& values)
 
 json DescribeCommand(const Command& command)
 {
+    if (command.action == ActionType::Extrude) {
+        json response = {{"status", "ok"}, {"action", "extrude"}};
+        if (command.ids.size() == 1) response["id"] = command.ids.front();
+        else response["ids"] = command.ids;
+        response["direction"] = command.extrudeDirection;
+        response["height"] = command.height;
+        return response;
+    }
+
     if (command.action == ActionType::Remove && command.ids.size() > 1) {
         return {{"status", "ok"}, {"action", "remove"}, {"ids", command.ids}};
     }
