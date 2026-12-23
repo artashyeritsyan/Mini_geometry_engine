@@ -301,7 +301,7 @@ Extrude a Circle:
     [5, 3, 2]
 
 Response:
-    {"status":"ok","action":"extrude","id":5} // TODO: add a Topology print
+    {"status":"ok","action":"extrude","id":5}               // TODO: add a Topology print
     
     
 Extrude a Polygon:
@@ -310,6 +310,8 @@ Extrude a Polygon:
 Response:
     {"status":"ok","action":"extrude","ids":[1, 2, 3, 4]}  // TODO: add a Topology for extruded object
 ```
+
+There are two types of *Faces*:  `Planar` and `Cylindric`. Two types of *Edges*: `Line` and `Circle`
 
 **To extrude a polygon all the provided *Ids* must be *Lines* and be a part of the same *Plane*, in other case the command wont work**
 **For Circle extrude you must provide a single *Id* of *Circle* object, that inside of the current *Active* plane.**
