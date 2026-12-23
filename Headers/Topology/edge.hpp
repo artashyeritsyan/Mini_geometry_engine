@@ -6,11 +6,11 @@
 
 class Edge {
 public:
-    Edge(EdgeType edgeType, std::vector<Vertex> vertices);
+    Edge(EdgeType edgeType, const std::vector<Vertex>& vertices);
 
     EdgeType GetEdgeType() const;
 
-    std::vector<Vertex> GetVertices() const;
+    const std::vector<Vertex>& GetVertices() const;
     void AddVertex(const Vertex& vertex);
 private:
     EdgeType type;

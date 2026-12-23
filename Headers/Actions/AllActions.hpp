@@ -87,8 +87,8 @@ private:
     unsigned int id;
 };
 
-// -------------------- Remove Actions -------------------- //
 
+// -------------------- Remove Action -------------------- //
 class RemoveAction : public Action {
 public:
     RemoveAction(Part& part, const std::vector<unsigned int>& ids) : Action(part), ids(ids) {}
@@ -98,12 +98,17 @@ private:
     std::vector<unsigned int> ids;
 };
 
+
+// -------------------- Deactivate Actions -------------------- //
 class Deactivate : public Action {
 public:
     Deactivate(Part& part) : Action(part) {}
     unsigned int Execute() override;
 };
 
+
+
+// -------------------- Activate Actions -------------------- //
 class ActivatePlane : public Action {
 public:
     ActivatePlane(Part& part, unsigned int id) : Action(part), id(id) {}
@@ -113,6 +118,17 @@ private:
     unsigned int id;
 };
 
+
+// -------------------- Deactivate Actions -------------------- //
+
+class ExtrudeAction : public Action {
+public:
+    ExtrudeAction(Part& part, const std::vector<unsigned int>& ids) : Action(part), ids(ids) {}
+    unsigned int Execute() override;
+
+private:
+    std::vector<unsigned int> ids;
+};
 
 
 std::unique_ptr<Action> CreateAction(Part& part, const Command& command);

@@ -1,9 +1,9 @@
 #include "topology.hpp"
 
 
-Topology::Topology(std::vector<Face> faces) : faces(faces) {}
+Topology::Topology(const std::vector<Face>& faces) : faces(faces) {}
 
-std::vector<Face> Topology::GetFaces() const {
+const std::vector<Face>& Topology::GetFaces() const {
     return faces;
 }
 

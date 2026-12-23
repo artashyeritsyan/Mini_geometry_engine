@@ -27,12 +27,18 @@ public:
     void Remove(unsigned int id);
     void Remove(const std::vector<unsigned int>& ids);
 
+    /// TODO: THey should return a Topology to client 
+    void Extrude(const std::vector<unsigned int>& ids);
+    
     const Object& GetObject(unsigned int id) const;
     ObjectType GetType(unsigned int id) const;
     Plane& GetPlane(unsigned int id = 0);
     const Shape& GetShape(unsigned int id) const;
-
+    
 private:
+    void ExtrudeCircle(const std::vector<unsigned int>& ids); 
+    void ExtrudePolygon(const std::vector<unsigned int>& ids);
+
     Object* GetObjectPtr(unsigned int id) const;
     unsigned int ActivePlaneId() const;
 

@@ -292,20 +292,20 @@ Response:
 
 Query style`
 
-    Extrude a Circle:  [5, type, id]
-    Extrude a Polygon: [5, type, [id1, id2, id3, ...]]
+    Extrude a Circle:  [5, id]
+    Extrude a Polygon: [5, [id1, id2, id3, ...]]
 
 Exctrude action examples`
 ```json
 Extrude a Circle:
-    [5, 3, 2]
+    [5, 2]
 
 Response:
     {"status":"ok","action":"extrude","id":5}               // TODO: add a Topology print
     
     
 Extrude a Polygon:
-    [5, 3, [1, 2, 3, 4]]
+    [5, [1, 2, 3, 4]]
 
 Response:
     {"status":"ok","action":"extrude","ids":[1, 2, 3, 4]}  // TODO: add a Topology for extruded object
@@ -313,7 +313,7 @@ Response:
 
 There are two types of *Faces*:  `Planar` and `Cylindric`. Two types of *Edges*: `Line` and `Circle`
 
-**To extrude a polygon all the provided *Ids* must be *Lines* and be a part of the same *Plane*, in other case the command wont work**
+**To extrude a polygon all the provided *Ids* must be only *Lines* and be a part of the same *Plane*, in other case the command wont work**
 **For Circle extrude you must provide a single *Id* of *Circle* object, that inside of the current *Active* plane.**
 
 

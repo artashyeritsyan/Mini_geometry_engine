@@ -6,7 +6,8 @@ enum class ActionType {
     Update,
     Remove,
     Deactivate,
-    Activate
+    Activate,
+    Extrude
 };
 
 #endif // ACTION_TYPE_HPP

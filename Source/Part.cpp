@@ -208,6 +208,36 @@ void Part::Remove(const std::vector<unsigned int>& ids)
     }
 }
 
+void Part::Extrude(const std::vector<unsigned int> &ids)
+{
+    Plane* plane = dynamic_cast<Plane*>(GetObjectPtr(ActivePlaneId()));
+
+    if (ids.size() <= 0 || ids.size() == 2) {
+        throw EngineException(ErrorCode::InvalidGeometry, "The provided object cant be Extrdued");
+    }
+    if (ids.size() == 1) {
+        if (objects[ids[0]]->GetType() == ObjectType::Circle && plane->ContainsShape(ids[0])) {
+            return ExtrudeCircle(ids);
+        }
+        else {
+            throw EngineException(ErrorCode::WrongObjectType, "The provided object have a wrong type, or not in an Active plane");
+        }
+    }
+    else {
+        for (auto &id : ids) {
+            if (objects[id]->GetType() != ObjectType::Line) {
+                throw EngineException(ErrorCode::WrongObjectType, "Some of your provided Lines have a wrong type");
+            }
+            else if (!plane->ContainsShape(id)) {
+                throw EngineException(ErrorCode::OutsideActivePlane, "Some of your provided Lines are not in an Active plane");
+            }
+        }
+
+        return ExtrudePolygon(ids); /// TODO: Add a return type (Topology) for this function
+
+    }
+}
+
 Object* Part::GetObjectPtr(unsigned int id) const
 {
     auto it = objects.find(id);

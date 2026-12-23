@@ -1,12 +1,12 @@
 #include "edge.hpp"
 
-Edge::Edge(EdgeType edgeType, std::vector<Vertex> vertices) : type(edgeType) {}
+Edge::Edge(EdgeType edgeType, const std::vector<Vertex>& vertices) : type(edgeType) {}
 
 EdgeType Edge::GetEdgeType() const {
     return type;
 }
 
-std::vector<Vertex> Edge::GetVertices() const {
+const std::vector<Vertex>& Edge::GetVertices() const {
     return vertices;
 }
 

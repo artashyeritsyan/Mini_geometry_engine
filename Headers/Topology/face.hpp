@@ -5,11 +5,11 @@
 
 class Face {
 public:
-    Face(FaceType faceType, std::vector<Edge> edges);
+    Face(FaceType faceType, const std::vector<Edge>& edges);
 
     FaceType GetFaceType() const;
 
-    std::vector<Edge> GetEdges() const;
+    const std::vector<Edge>& GetEdges() const;
     void AddEdge(const Edge& edge);
 private:
     FaceType type;

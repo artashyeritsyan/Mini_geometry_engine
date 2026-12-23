@@ -52,10 +52,14 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 
     case ActionType::Activate:
         return std::make_unique<ActivatePlane>(part, command.id);
+        
+    case ActionType::Extrude: 
+        return std::make_unique<ExtrudeAction>(part, command.ids);
     }
 
     throw EngineException(ErrorCode::UnsupportedAction, "Other actions are not supported yet");
 }
+
 
 unsigned int AddPlane::Execute()
 {
@@ -106,4 +110,9 @@ unsigned int Deactivate::Execute()
 unsigned int ActivatePlane::Execute()
 {
     return part.ActivatePlane(id);
+}
+
+unsigned int ExtrudeAction::Execute()
+{
+    // return part
 }
