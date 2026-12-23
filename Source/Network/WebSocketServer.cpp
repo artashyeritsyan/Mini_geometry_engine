@@ -58,6 +58,9 @@ void WebSocketServer::accept() {
                 },
                 [this, id](const json& message) { onMessage_(id, message); },
                 [this] {
+                    if (clientId_ != 0) {
+                        std::clog << "Client " << clientId_ << " disconnected" << std::endl;
+                    }
                     clientId_ = 0;
                     session_.reset();
                 }

@@ -115,6 +115,8 @@ The server accepts one client at a time. Disconnect the current client before co
         2 - Remove
         3 - Deactivate Plane
         4 - Activate Plane
+        5 - Extrude
+
 
     2nd parameter is the Object types`
         0 - Plane
@@ -282,6 +284,36 @@ Activate:
 Response:
     {"status":"ok","id":1,"action":"activate"}
 ```
+
+
+# Exctrude Action
+
+***Exctrude** works only for Circle or Lines array that creates a closed contur poligon*
+
+Query style`
+
+    Extrude a Circle:  [5, type, id]
+    Extrude a Polygon: [5, type, [id1, id2, id3, ...]]
+
+Exctrude action examples`
+```json
+Extrude a Circle:
+    [5, 3, 2]
+
+Response:
+    {"status":"ok","action":"extrude","id":5} // TODO: add a Topology print
+    
+    
+Extrude a Polygon:
+    [5, 3, [1, 2, 3, 4]]
+
+Response:
+    {"status":"ok","action":"extrude","ids":[1, 2, 3, 4]}  // TODO: add a Topology for extruded object
+```
+
+**To extrude a polygon all the provided *Ids* must be *Lines* and be a part of the same *Plane*, in other case the command wont work**
+**For Circle extrude you must provide a single *Id* of *Circle* object, that inside of the current *Active* plane.**
+
 
 ### Using JSON file
 
