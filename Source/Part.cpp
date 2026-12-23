@@ -212,6 +212,10 @@ void Part::Extrude(const std::vector<unsigned int> &ids)
 {
     Plane* plane = dynamic_cast<Plane*>(GetObjectPtr(ActivePlaneId()));
 
+    /// TODO: Check that the extrude direction is the same or the inverese of the Active Plane
+    // Just the Dot calculation of the directionNormal and the planes normal ? CHeck it
+
+
     if (ids.size() <= 0 || ids.size() == 2) {
         throw EngineException(ErrorCode::InvalidGeometry, "The provided object cant be Extrdued");
     }
@@ -237,6 +241,12 @@ void Part::Extrude(const std::vector<unsigned int> &ids)
 
     }
 }
+
+void Part::ExtrudeCircle(const std::vector<unsigned int> &ids)
+{
+    ///TODO: add check of the direction
+}
+
 
 Object* Part::GetObjectPtr(unsigned int id) const
 {
@@ -283,6 +293,8 @@ const Shape& Part::GetShape(unsigned int id) const
 
     return *shape;
 }
+
+
 
 unsigned int Part::ActivePlaneId() const
 {
