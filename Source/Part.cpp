@@ -9,7 +9,7 @@
 #include "Models/circle.hpp"
 #include "Models/line.hpp"
 #include "Models/point.hpp"
-#include "topology.hpp"
+#include "Topology/topology.hpp"
 
 unsigned int Part::CreatePlane(const Vector3D& position, PlaneDirection direction, double size)
 {
