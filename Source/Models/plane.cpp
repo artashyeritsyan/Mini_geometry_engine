@@ -22,6 +22,10 @@ Plane::Plane(unsigned int id, const Vector3D& position, PlaneDirection direction
     }
 }
 
+const Vector3D& Plane::GetNormal() const {
+    return STANDARD_PLANES[static_cast<int>(direction)].normal;
+}
+
 void Plane::AddShape(unsigned int shapeId) {
     shapeIds.insert(shapeId);
 }

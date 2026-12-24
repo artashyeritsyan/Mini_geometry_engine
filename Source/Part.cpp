@@ -209,7 +209,7 @@ void Part::Remove(const std::vector<unsigned int>& ids)
     }
 }
 
-void Part::Extrude(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction)
+Topology Part::Extrude(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction)
 {
     Plane* plane = dynamic_cast<Plane*>(GetObjectPtr(ActivePlaneId()));
 
@@ -243,18 +243,16 @@ void Part::Extrude(const std::vector<unsigned int> &ids, double height, ExtrudeD
     }
 }
 
-void Part::ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction)
+Topology Part::ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction)
 {
     // Topology topo;
 
     // Edge baseCircle(EdgeType::CircleEdge, )
     // Face baseFace()
-
-
     
 }
 
-void Part::ExtrudePolygon(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction) {
+Topology Part::ExtrudePolygon(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction) {
 
 }
 

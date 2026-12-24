@@ -29,6 +29,7 @@ class Plane : public Object {
 public:
     Plane(unsigned int id, const Vector3D& position, PlaneDirection direction, double size);
 
+    const Vector3D& GetNormal() const;
     void AddShape(unsigned int shapeId);
     void RemoveShape(unsigned int shapeId);
     void CheckShape(unsigned int id) const;

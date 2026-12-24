@@ -8,6 +8,7 @@
 #include "Models/object.hpp"
 #include "Models/plane.hpp"
 #include "Models/shape.hpp"
+#include "Topology/topology.hpp"
 
 class Part {
 public:
@@ -36,8 +37,8 @@ public:
     const Shape& GetShape(unsigned int id) const;
     
 private:
-    void ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction); 
-    void ExtrudePolygon(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
+    Topology ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction);
+    Topology ExtrudePolygon(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
 
     Object* GetObjectPtr(unsigned int id) const;
     unsigned int ActivePlaneId() const;
