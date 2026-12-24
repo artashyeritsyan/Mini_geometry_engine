@@ -61,58 +61,58 @@ std::unique_ptr<Action> CreateAction(Part& part, const Command& command)
 }
 
 
-unsigned int AddPlane::Execute()
+ActionResult AddPlane::Execute()
 {
     return part.CreatePlane(position, parameters.direction, parameters.size);
 }
 
-unsigned int AddPoint::Execute()
+ActionResult AddPoint::Execute()
 {
     return part.CreatePoint(position);
 }
 
-unsigned int AddLine::Execute()
+ActionResult AddLine::Execute()
 {
     return part.CreateLine(position, parameters.end);
 }
 
-unsigned int AddCircle::Execute()
+ActionResult AddCircle::Execute()
 {
     return part.CreateCircle(position, parameters.radius);
 }
 
-unsigned int RemoveAction::Execute()
+ActionResult RemoveAction::Execute()
 {
     part.Remove(ids);
     return ids.front();
 }
 
-unsigned int UpdatePoint::Execute()
+ActionResult UpdatePoint::Execute()
 {
     return part.UpdatePoint(id, position);
 }
 
-unsigned int UpdateLine::Execute()
+ActionResult UpdateLine::Execute()
 {
     return part.UpdateLine(id, position, parameters.end);
 }
 
-unsigned int UpdateCircle::Execute()
+ActionResult UpdateCircle::Execute()
 {
     return part.UpdateCircle(id, position, parameters.radius);
 }
 
-unsigned int Deactivate::Execute()
+ActionResult Deactivate::Execute()
 {
     return part.DeactivatePlane();
 }
 
-unsigned int ActivatePlane::Execute()
+ActionResult ActivatePlane::Execute()
 {
     return part.ActivatePlane(id);
 }
 
-unsigned int ExtrudeAction::Execute()
+ActionResult ExtrudeAction::Execute()
 {
     if (height < EPSILON) {
         throw EngineException(ErrorCode::IncorrectValue, "The value for height must be bigger than 1e-9");
@@ -122,5 +122,5 @@ unsigned int ExtrudeAction::Execute()
         throw EngineException(ErrorCode::IncorrectValue, "The value of ");
     }
 
-    // return part.Extrude(ids, height, static_cast<ExtrudeDirection>(direction)); // Return Topology
+    return part.Extrude(ids, height, static_cast<ExtrudeDirection>(direction)); // Return Topology
 }

@@ -66,8 +66,8 @@ void Controller::HandleCommand(ClientId client, const json& message)
     try {
         Command command = ParseCommand(message);
 
-        command.id = CreateAction(part, command)->Execute();
-        server.send(client, DescribeCommand(command));
+        ActionResult result = CreateAction(part, command)->Execute();
+        server.send(client, DescribeCommand(command, result));
     }
     catch (const EngineException& e) {
         sendError(e.GetCode(), e.what());

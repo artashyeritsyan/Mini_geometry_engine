@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+#include "Actions/Action.hpp"
 #include "Enums/actionType.hpp"
 #include "Models/object.hpp"
 #include "Models/vector.hpp"
@@ -25,6 +26,6 @@ struct Command {
 nlohmann::ordered_json ParseMessage(const std::string& text);
 Command ParseCommand(const nlohmann::ordered_json& json);
 
-nlohmann::ordered_json DescribeCommand(const Command& command);
+nlohmann::ordered_json DescribeCommand(const Command& command, const ActionResult& result);
 
 #endif // COMMAND_PARSER_HPP

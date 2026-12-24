@@ -99,6 +99,40 @@ json VectorJson(const Vector3D& vector) {
     return {vector.x, vector.y, vector.z};
 }
 
+json EdgeJson(const Edge& edge)
+{
+    json result;
+    if (const auto* line = std::get_if<Edge::LineData>(&edge.GetGeometry())) {
+        result["type"] = "line";
+        result["geometry"] = {{"start", VectorJson(line->start)}, {"end", VectorJson(line->end)}};
+    }
+    else {
+        const auto& circle = std::get<Edge::CircleData>(edge.GetGeometry());
+        result["type"] = "circle";
+        result["geometry"] = {{"center", VectorJson(circle.center)}, {"radius", circle.radius}};
+    }
+
+    result["vertices"] = json::array();
+    for (const Vertex& vertex : edge.GetVertices()) {
+        result["vertices"].push_back({{"position", VectorJson(vertex.GetPosition())}});
+    }
+    return result;
+}
+
+json TopologyJson(const Topology& topology)
+{
+    json faces = json::array();
+    for (const Face& face : topology.GetFaces()) {
+        json edges = json::array();
+        for (const Edge& edge : face.GetEdges()) {
+            edges.push_back(EdgeJson(edge));
+        }
+        const char* type = face.GetFaceType() == FaceType::Planar ? "planar" : "cylindric";
+        faces.push_back({{"type", type}, {"edges", edges}});
+    }
+    return {{"faces", faces}};
+}
+
 } // namespace
 
 json ParseMessage(const std::string& text)
@@ -206,7 +240,7 @@ Command ParseCommand(const json& values)
     return command;
 }
 
-json DescribeCommand(const Command& command)
+json DescribeCommand(const Command& command, const ActionResult& result)
 {
     if (command.action == ActionType::Extrude) {
         json response = {{"status", "ok"}, {"action", "extrude"}};
@@ -214,6 +248,7 @@ json DescribeCommand(const Command& command)
         else response["ids"] = command.ids;
         response["direction"] = command.extrudeDirection;
         response["height"] = command.height;
+        response["topology"] = TopologyJson(std::get<Topology>(result));
         return response;
     }
 
@@ -223,7 +258,7 @@ json DescribeCommand(const Command& command)
 
     json response = {
         {"status", "ok"},
-        {"id", command.id},
+        {"id", std::get<unsigned int>(result)},
         {"action", ACTION_NAMES[static_cast<int>(command.action)]}
     };
 

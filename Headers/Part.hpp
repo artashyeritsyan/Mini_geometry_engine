@@ -28,8 +28,7 @@ public:
     void Remove(unsigned int id);
     void Remove(const std::vector<unsigned int>& ids);
 
-    /// TODO: THey should return a Topology to client 
-    void Extrude(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
+    Topology Extrude(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
     
     const Object& GetObject(unsigned int id) const;
     ObjectType GetType(unsigned int id) const;

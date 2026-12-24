@@ -15,7 +15,7 @@ class AddPlane : public Action {
 public:
     AddPlane(Part& part, const Vector3D& position, const PlaneParams& parameters)
         : Action(part), position(position), parameters(parameters) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     Vector3D position;
@@ -26,7 +26,7 @@ class AddPoint : public Action {
 public:
     AddPoint(Part& part, const Vector3D& position)
         : Action(part), position(position) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     Vector3D position;
@@ -36,7 +36,7 @@ class AddLine : public Action {
 public:
     AddLine(Part& part, const Vector3D& position, const LineParams& parameters)
         : Action(part), position(position), parameters(parameters) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 private:
     Vector3D position;
     LineParams parameters;
@@ -46,7 +46,7 @@ class AddCircle : public Action {
 public:
     AddCircle(Part& part, const Vector3D& position, const CircleParams& parameters)
         : Action(part), position(position), parameters(parameters) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 private:
     Vector3D position;
     CircleParams parameters;
@@ -58,7 +58,7 @@ class UpdatePoint : public Action {
 public:
     UpdatePoint(Part& part, const Vector3D& position, unsigned int id)
         : Action(part), position(position), id(id) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     Vector3D position;
@@ -69,7 +69,7 @@ class UpdateLine : public Action {
 public:
     UpdateLine(Part& part, const Vector3D& position, const LineParams& parameters, unsigned int id)
         : Action(part), position(position), parameters(parameters), id(id) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 private:
     Vector3D position;
     LineParams parameters;
@@ -80,7 +80,7 @@ class UpdateCircle : public Action {
 public:
     UpdateCircle(Part& part, const Vector3D& position, const CircleParams& parameters, unsigned int id)
         : Action(part), position(position), parameters(parameters), id(id) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 private:
     Vector3D position;
     CircleParams parameters;
@@ -92,7 +92,7 @@ private:
 class RemoveAction : public Action {
 public:
     RemoveAction(Part& part, const std::vector<unsigned int>& ids) : Action(part), ids(ids) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     std::vector<unsigned int> ids;
@@ -103,7 +103,7 @@ private:
 class Deactivate : public Action {
 public:
     Deactivate(Part& part) : Action(part) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 };
 
 
@@ -112,7 +112,7 @@ public:
 class ActivatePlane : public Action {
 public:
     ActivatePlane(Part& part, unsigned int id) : Action(part), id(id) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     unsigned int id;
@@ -125,7 +125,7 @@ class ExtrudeAction : public Action {
 public:
     ExtrudeAction(Part& part, const std::vector<unsigned int>& ids, int extrudeDirection, double height)
         : Action(part), ids(ids), direction(extrudeDirection), height(height) {}
-    unsigned int Execute() override;
+    ActionResult Execute() override;
 
 private:
     std::vector<unsigned int> ids;
