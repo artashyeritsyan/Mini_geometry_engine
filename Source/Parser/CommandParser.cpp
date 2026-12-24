@@ -15,7 +15,7 @@ namespace {
 
 const int ACTION_COUNT    = static_cast<int>(ActionType::Extrude) + 1;
 const int OBJECT_COUNT    = static_cast<int>(ObjectType::Circle) + 1;
-const int DIRECTION_COUNT = static_cast<int>(Direction::Bottom) + 1;
+const int DIRECTION_COUNT = static_cast<int>(PlaneDirection::Bottom) + 1;
 
 const char* const ACTION_NAMES[]    = {"add", "update", "remove", "deactivate", "activate", "extrude"};
 const char* const OBJECT_NAMES[]    = {"plane", "point", "line", "circle"};
@@ -191,7 +191,7 @@ Command ParseCommand(const json& values)
     case ObjectType::Plane:
         command.params = PlaneParams{
             ToNumber(values[positionIndex + 1], "size"),
-            static_cast<Direction>(ReadIndex(values[positionIndex + 2], "direction", DIRECTION_COUNT))};
+            static_cast<PlaneDirection>(ReadIndex(values[positionIndex + 2], "direction", DIRECTION_COUNT))};
         break;
     case ObjectType::Point:
         break;

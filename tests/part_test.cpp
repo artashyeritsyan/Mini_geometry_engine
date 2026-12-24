@@ -11,7 +11,7 @@ TEST(PartTest, CreationTest) {
 
     EXPECT_THROW(part.CreatePoint(Vector3D(0, 0, 0)), EngineException);
 
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 5);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 5);
     EXPECT_THROW(part.CreatePoint(Vector3D(1, 1, 5)), EngineException);
 
     part.CreatePoint(Vector3D(2, 2, 0));
@@ -22,7 +22,7 @@ TEST(PartTest, CreationTest) {
 TEST(PartTest, UpdateTest) {
     Part part;
 
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 16);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 16);
     EXPECT_THROW(part.CreateLine(Vector3D(2, 2, 0), Vector3D(3, 3, 3)), EngineException);
     EXPECT_THROW(part.CreateLine(Vector3D(2, 2, 0), Vector3D(2, 2, 0)), EngineException);
 
@@ -53,12 +53,12 @@ TEST(PartTest, UpdateTest) {
 TEST(PartTest, PlanesActivateAndDeactivateTest) {
     Part part;
 
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 16);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 16);
     part.CreateLine(Vector3D(2, 2, 0), Vector3D(7, 2, 0));
     part.DeactivatePlane();
     EXPECT_THROW(part.DeactivatePlane(), EngineException);
     
-    part.CreatePlane(Vector3D(5, 5, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(5, 5, 0), PlaneDirection::Front, 100);
     EXPECT_THROW(part.ActivatePlane(1), EngineException);
     EXPECT_THROW(part.UpdateLine(2, Vector3D(2, 2, 0), Vector3D(1, 1, 0)), EngineException);
     

@@ -15,7 +15,8 @@ enum class ErrorCode {
     InvalidGeometry,
     UnsupportedAction,
     HaveAnActivePlane,
-    InternalError
+    InternalError,
+    IncorrectValue
 };
 
 inline const char* ErrorCodeName(ErrorCode code)
@@ -32,6 +33,7 @@ inline const char* ErrorCodeName(ErrorCode code)
     case ErrorCode::UnsupportedAction: return "UnsupportedAction";
     case ErrorCode::HaveAnActivePlane: return "HaveAnActivePlane";
     case ErrorCode::InternalError: return "InternalError";
+    case ErrorCode::IncorrectValue: return "IncorrectValue";
     }
     return "InternalError";
 }

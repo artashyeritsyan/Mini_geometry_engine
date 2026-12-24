@@ -66,7 +66,7 @@ TEST(PointTest, InvalidPositionExceptionCheck) {
 TEST(PointTest, UpdatePointChangesPositionTest) {
     Part part;
 
-    part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 10), PlaneDirection::Front, 100);
     unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
 
     EXPECT_EQ(part.UpdatePoint(id, Vector3D(3, 4, 10)), id);
@@ -80,7 +80,7 @@ TEST(PointTest, UpdatePointChangesPositionTest) {
 TEST(PointTest, InvalidUpdateKeepsPositionTest) {
     Part part;
     
-    part.CreatePlane(Vector3D(0, 0, 10), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 10), PlaneDirection::Front, 100);
     unsigned int id = part.CreatePoint(Vector3D(1, 2, 10));
 
     EXPECT_THROW(part.UpdatePoint(id, Vector3D(3, 4, 0)), EngineException);

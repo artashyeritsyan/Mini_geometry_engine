@@ -114,5 +114,13 @@ unsigned int ActivatePlane::Execute()
 
 unsigned int ExtrudeAction::Execute()
 {
-    // return part.Extrude(ids);
+    if (height < EPSILON) {
+        throw EngineException(ErrorCode::IncorrectValue, "The value for height must be bigger than 1e-9");
+    }
+
+    if (direction != 0 && direction != 1) {
+        throw EngineException(ErrorCode::IncorrectValue, "The value of ");
+    }
+
+    // return part.Extrude(ids, height, static_cast<ExtrudeDirection>(direction)); // Return Topology
 }

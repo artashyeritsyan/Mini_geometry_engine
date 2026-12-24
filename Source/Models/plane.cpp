@@ -5,7 +5,7 @@
 #include <iterator>
 #include <string>
 
-Plane::Plane(unsigned int id, const Vector3D& position, Direction direction, double size)
+Plane::Plane(unsigned int id, const Vector3D& position, PlaneDirection direction, double size)
         : Object(id, ObjectType::Plane), position(position), direction(direction), size(size)
 {
     if (static_cast<std::size_t>(direction) >= std::size(STANDARD_PLANES)) {

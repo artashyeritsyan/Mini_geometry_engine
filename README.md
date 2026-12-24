@@ -295,8 +295,10 @@ Query style`
     Extrude a Circle:  [5, id, direction, height]
     Extrude a Polygon: [5, [id1, id2, id3, ...], direction, height]
 
-Direction **0** is for extruding in *positive* normal vector of the active plane
-Direction **1** for extruding to *opposite* of the normal vector
+Direction **`0`** is for extruding in *positive* normal vector of the active plane
+Direction **`1`** for extruding to *opposite* of the normal vector
+
+*Note that `height` can be only positive value, and bigger than `1e-9`*
 
 Exctrude action examples`
 ```json

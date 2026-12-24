@@ -8,7 +8,7 @@
 
 struct PlaneParams { 
     double size;
-    Direction direction;
+    PlaneDirection direction;
 };
 
 struct LineParams {

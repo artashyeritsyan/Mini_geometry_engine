@@ -5,7 +5,7 @@
 
 TEST(RemoveTest, SingleShapeCheck) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
 
     part.Remove(pointId);
@@ -16,7 +16,7 @@ TEST(RemoveTest, SingleShapeCheck) {
 
 TEST(RemoveTest, MultiplePointsCheck) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int point1Id = part.CreatePoint(Vector3D(1, 1, 0));
     unsigned int point2Id = part.CreatePoint(Vector3D(2, 2, 0));
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
@@ -33,7 +33,7 @@ TEST(RemoveTest, MultiplePointsCheck) {
 
 TEST(RemoveTest, DifferentShapeTypes) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     unsigned int lineId = part.CreateLine(Vector3D(0, 0, 0), Vector3D(2, 2, 0));
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
@@ -49,7 +49,7 @@ TEST(RemoveTest, DifferentShapeTypes) {
 
 TEST(RemoveTest, SinglePlaneWithObjectsCheck) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     unsigned int lineId = part.CreateLine(Vector3D(0, 0, 0), Vector3D(2, 2, 0));
     part.DeactivatePlane();
@@ -63,15 +63,15 @@ TEST(RemoveTest, SinglePlaneWithObjectsCheck) {
 
 TEST(RemoveTest, MultiplePlanesWithShapesCheck) {
     Part part;
-    unsigned int firstPlaneId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int firstPlaneId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     part.DeactivatePlane();
 
-    unsigned int secondPlaneId = part.CreatePlane(Vector3D(3, 4, 0), Direction::Front, 100);
+    unsigned int secondPlaneId = part.CreatePlane(Vector3D(3, 4, 0), PlaneDirection::Front, 100);
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
     part.DeactivatePlane();
 
-    unsigned int thirdPlaneId = part.CreatePlane(Vector3D(5, 6, 0), Direction::Front, 100);
+    unsigned int thirdPlaneId = part.CreatePlane(Vector3D(5, 6, 0), PlaneDirection::Front, 100);
     unsigned int lineId = part.CreateLine(Vector3D(0, 0, 0), Vector3D(2, 2, 0));
     part.DeactivatePlane();
 
@@ -88,7 +88,7 @@ TEST(RemoveTest, MultiplePlanesWithShapesCheck) {
 
 TEST(RemoveTest, RemoveDuplicateObjectsCheck) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
@@ -106,7 +106,7 @@ TEST(RemoveTest, RemoveDuplicateObjectsCheck) {
 
 TEST(RemoveTest, MissingShapeErrorCheck) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
@@ -121,7 +121,7 @@ TEST(RemoveTest, MissingShapeErrorCheck) {
 
 TEST(RemoveTest, ShapeAndPlaneTest) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
 
     EXPECT_THROW(part.Remove({pointId, planeId}), EngineException);
@@ -132,11 +132,11 @@ TEST(RemoveTest, ShapeAndPlaneTest) {
 
 TEST(RemoveTest, WronggPlaneShapesDeletionTest) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     part.DeactivatePlane();
 
-    unsigned int otherPlaneId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int otherPlaneId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
 
     EXPECT_THROW(part.Remove({circleId, pointId}), EngineException);
@@ -149,11 +149,11 @@ TEST(RemoveTest, WronggPlaneShapesDeletionTest) {
 
 TEST(RemoveTest, WrongPlaneDeletionKeepsTheShapesTest) {
     Part part;
-    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int planeId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int pointId = part.CreatePoint(Vector3D(1, 1, 0));
     part.DeactivatePlane();
 
-    unsigned int otherPlaneId = part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    unsigned int otherPlaneId = part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int circleId = part.CreateCircle(Vector3D(0, 0, 0), 3);
     part.DeactivatePlane();
 

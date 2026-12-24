@@ -101,7 +101,7 @@ TEST(CircleTest, RadiusFullCheck) {
 
 TEST(CircleTest, UpdateCircleChangesCenterAndRadius) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int id = part.CreateCircle(Vector3D(1, 2, 0), 3);
 
     EXPECT_EQ(part.UpdateCircle(id, Vector3D(4, 5, 0), 6), id);
@@ -116,7 +116,7 @@ TEST(CircleTest, UpdateCircleChangesCenterAndRadius) {
 
 TEST(CircleTest, InvalidRadiusKeepsCenterAndRadius) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int id = part.CreateCircle(Vector3D(1, 2, 0), 3);
 
     EXPECT_THROW(part.UpdateCircle(id, Vector3D(4, 5, 0), 0), EngineException);
@@ -130,7 +130,7 @@ TEST(CircleTest, InvalidRadiusKeepsCenterAndRadius) {
 
 TEST(CircleTest, OutOfBoundsUpdateKeepsCenterAndRadiusCheck) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 10);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 10);
     unsigned int id = part.CreateCircle(Vector3D(1, 1, 0), 2);
 
     EXPECT_THROW(part.UpdateCircle(id, Vector3D(3, 0, 0), 3), EngineException);

@@ -9,8 +9,9 @@
 #include "Models/circle.hpp"
 #include "Models/line.hpp"
 #include "Models/point.hpp"
+#include "topology.hpp"
 
-unsigned int Part::CreatePlane(const Vector3D& position, Direction direction, double size)
+unsigned int Part::CreatePlane(const Vector3D& position, PlaneDirection direction, double size)
 {
     if (activePlaneId != 0) {
         throw EngineException(ErrorCode::HaveAnActivePlane, "Deactivate the current plane before creating a new one");
@@ -208,7 +209,7 @@ void Part::Remove(const std::vector<unsigned int>& ids)
     }
 }
 
-void Part::Extrude(const std::vector<unsigned int> &ids)
+void Part::Extrude(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction)
 {
     Plane* plane = dynamic_cast<Plane*>(GetObjectPtr(ActivePlaneId()));
 
@@ -219,9 +220,9 @@ void Part::Extrude(const std::vector<unsigned int> &ids)
     if (ids.size() <= 0 || ids.size() == 2) {
         throw EngineException(ErrorCode::InvalidGeometry, "The provided object cant be Extrdued");
     }
-    if (ids.size() == 1) {
+    else if (ids.size() == 1) {
         if (objects[ids[0]]->GetType() == ObjectType::Circle && plane->ContainsShape(ids[0])) {
-            return ExtrudeCircle(ids);
+            return ExtrudeCircle(ids[0], height, direction);
         }
         else {
             throw EngineException(ErrorCode::WrongObjectType, "The provided object have a wrong type, or not in an Active plane");
@@ -237,14 +238,24 @@ void Part::Extrude(const std::vector<unsigned int> &ids)
             }
         }
 
-        return ExtrudePolygon(ids); /// TODO: Add a return type (Topology) for this function
+        return ExtrudePolygon(ids, height, direction); /// TODO: Add a return type (Topology) for this function
 
     }
 }
 
-void Part::ExtrudeCircle(const std::vector<unsigned int> &ids)
+void Part::ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction)
 {
-    ///TODO: add check of the direction
+    // Topology topo;
+
+    // Edge baseCircle(EdgeType::CircleEdge, )
+    // Face baseFace()
+
+
+    
+}
+
+void Part::ExtrudePolygon(const std::vector<unsigned int> &ids, double height, ExtrudeDirection direction) {
+
 }
 
 

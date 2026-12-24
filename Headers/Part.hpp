@@ -11,7 +11,7 @@
 
 class Part {
 public:
-    unsigned int CreatePlane(const Vector3D& position, Direction direction, double size);
+    unsigned int CreatePlane(const Vector3D& position, PlaneDirection direction, double size);
 
     unsigned int CreatePoint(const Vector3D& position);
     unsigned int CreateLine(const Vector3D& start, const Vector3D& end);
@@ -28,7 +28,7 @@ public:
     void Remove(const std::vector<unsigned int>& ids);
 
     /// TODO: THey should return a Topology to client 
-    void Extrude(const std::vector<unsigned int>& ids);
+    void Extrude(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
     
     const Object& GetObject(unsigned int id) const;
     ObjectType GetType(unsigned int id) const;
@@ -36,8 +36,8 @@ public:
     const Shape& GetShape(unsigned int id) const;
     
 private:
-    void ExtrudeCircle(const std::vector<unsigned int>& ids); 
-    void ExtrudePolygon(const std::vector<unsigned int>& ids);
+    void ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction); 
+    void ExtrudePolygon(const std::vector<unsigned int>& ids, double height, ExtrudeDirection direction);
 
     Object* GetObjectPtr(unsigned int id) const;
     unsigned int ActivePlaneId() const;

@@ -27,7 +27,7 @@ const PlaneAxes STANDARD_PLANES[6] = {
 
 class Plane : public Object {
 public:
-    Plane(unsigned int id, const Vector3D& position, Direction direction, double size);
+    Plane(unsigned int id, const Vector3D& position, PlaneDirection direction, double size);
 
     void AddShape(unsigned int shapeId);
     void RemoveShape(unsigned int shapeId);
@@ -40,7 +40,7 @@ public:
 
 private:
     Vector3D position;
-    Direction direction;
+    PlaneDirection direction;
     double size;
 
     std::set<unsigned int> shapeIds;

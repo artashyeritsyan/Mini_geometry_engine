@@ -13,8 +13,10 @@ public:
     const std::vector<Vertex>& GetVertices() const;
     void AddVertex(const Vertex& vertex);
 private:
-    EdgeType type;
     std::vector<Vertex> vertices;
+    /// TODO: Add circle parameters here, center and radius. Or add circle without id
+    /// TODO: The same for Line, add line parameters or Line member to hold start and end points
+    EdgeType type;
 };
 
 

@@ -64,7 +64,7 @@ TEST(LineTest, DirectionAfterUpdate) {
 
 TEST(LineTest, InvalidUpdatePreservesEndpoints) {
     Part part;
-    part.CreatePlane(Vector3D(0, 0, 0), Direction::Front, 100);
+    part.CreatePlane(Vector3D(0, 0, 0), PlaneDirection::Front, 100);
     unsigned int id = part.CreateLine(Vector3D(1, 2, 0), Vector3D(4, 5, 0));
 
     EXPECT_THROW(part.UpdateLine(id, Vector3D(7, 8, 0), Vector3D(7, 8, 9)), EngineException);

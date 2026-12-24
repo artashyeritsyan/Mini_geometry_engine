@@ -12,8 +12,8 @@ public:
     const std::vector<Edge>& GetEdges() const;
     void AddEdge(const Edge& edge);
 private:
-    FaceType type;
     std::vector<Edge> edges;
+    FaceType type;
 };
 
 
