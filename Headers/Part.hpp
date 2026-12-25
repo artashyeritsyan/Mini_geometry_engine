@@ -46,7 +46,7 @@ private:
 
     std::map<unsigned int, std::unique_ptr<Object>> objects;
     unsigned int nextId = 1;
-    unsigned int activePlaneId = 0;  // If it 0 it means that nothing is Active
+    unsigned int activePlaneId = 0;
 };
 
 #endif // PART_HPP

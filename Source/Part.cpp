@@ -238,14 +238,15 @@ Topology Part::Extrude(const std::vector<unsigned int> &ids, double height, Extr
             }
         }
 
-        return ExtrudePolygon(ids, height, direction); /// TODO: Add a return type (Topology) for this function
-
+        return ExtrudePolygon(ids, height, direction);
     }
 }
 
 Topology Part::ExtrudeCircle(unsigned int id, double height, ExtrudeDirection direction)
 {
-    // Topology topo;
+        // Topology topology;
+
+
 
     // Edge baseCircle(EdgeType::CircleEdge, )
     // Face baseFace()
